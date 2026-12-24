@@ -1,0 +1,9 @@
+# Choose a compatible PyTorch installation for your CPU or GPU first.
+torch>=2.6,<3
+transformers==4.55.4
+tokenizers==0.21.4
+peft==0.17.1
+accelerate==1.10.1
+safetensors>=0.5.3,<1
+# Optional CUDA QLoRA dependency. Install separately as described in README.md.
+# bitsandbytes==0.47.0
