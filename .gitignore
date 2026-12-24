@@ -8,3 +8,18 @@ node_modules/
 *.bak
 skillloop-*.json
 
+
+# Local training data and private outputs
+private/
+runs/
+run-*/
+.venv/
+*.safetensors
+*.pt
+*.pth
+*.jsonl
+!dist/training/notes.jsonl
+pretrain.json
+lora.json
+qlora.json
+full.json
