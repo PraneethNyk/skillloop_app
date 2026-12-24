@@ -3,13 +3,27 @@ import {cs,security} from './courses/computing.js';
 import {gen} from './courses/generative.js';
 import {python} from './courses/python.js';
 import {dev} from './courses/dev.js';
-export const skills=[ai,cs,gen,python,security,dev];
+import {training} from './courses/training.js';
+import {finetune} from './courses/tuning.js';
+import {defence} from './courses/defence.js';
+import {systems} from './courses/systems.js';
+import {infra} from './courses/infra.js';
+export const skills=[ai,training,finetune,defence,systems,infra,cs,gen,python,security,dev];
+// Content levels are kept separate from IDs so old backups remain compatible.
+const levels={
+ pre:'Foundations', pipeline:'Developer', scale:'Advanced', booklab:'Guided project',
+ fullft:'Foundations', adapters:'Developer', quantft:'Advanced', evalft:'Research',
+ secai:'Foundations', cyber:'Developer', seclab:'Research',
+ memory:'Foundations', crypto:'Developer', sysres:'Research',
+ serving:'Foundations', privateops:'Developer', infres:'Research'
+};
 export const sections=skills.flatMap(s=>s.sections);
 export const workouts=sections.flatMap(s=>s.workouts);
 export const byId=new Map();
 for(const skill of skills) {
  for(const section of skill.sections){
   section.skill=skill.id;
+  section.level=levels[section.id];
   for (const w of section.workouts){
     w.section=section.id;
     w.id=section.id+'-'+w.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'');
@@ -20,6 +34,7 @@ for(const skill of skills) {
     w.cards.forEach((c,i)=>{
       c.id=w.id+'/'+i;
       c.workout=w.id;
+      if(section.level&&c.kind==='read')c.tag=section.level;
       if(c.kind==='read')context=c.example;
       if((c.kind==='check'||c.kind==='write')&&!c.example)c.example=context;
     });
@@ -29,6 +44,43 @@ for(const skill of skills) {
 export const cards=workouts.flatMap(w=>w.cards);
 export const cardById=new Map(cards.map(c=>[c.id,c]));
 export const sources={
+ attn:['Vaswani et al. · Attention Is All You Need','arxiv.org/abs/1706.03762'],
+ clm:['Hugging Face · Causal language modelling','huggingface.co/docs/transformers/en/tasks/language_modeling'],
+ torchatt:['PyTorch · Scaled dot-product attention','docs.pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html'],
+ tokenlib:['Hugging Face · Tokenizers','huggingface.co/docs/tokenizers/quicktour'],
+ unicode:['Unicode · Normalization forms','www.unicode.org/reports/tr15/'],
+ opt:['PyTorch · AdamW','docs.pytorch.org/docs/stable/generated/torch.optim.AdamW.html'],
+ ddp:['PyTorch · Distributed data parallel','docs.pytorch.org/tutorials/intermediate/ddp_tutorial.html'],
+ ckpt:['PyTorch · Distributed checkpoints','docs.pytorch.org/tutorials/recipes/distributed_checkpoint_recipe.html'],
+ fsdp:['PyTorch · Fully sharded data parallel','docs.pytorch.org/tutorials/intermediate/FSDP_tutorial.html'],
+ mega:['NVIDIA · Parallelism strategies','docs.nvidia.com/megatron-core/developer-guide/latest/user-guide/parallelism-guide.html'],
+ torchrun:['PyTorch · torchrun','docs.pytorch.org/docs/stable/elastic/run.html'],
+ chinchilla:['Hoffmann et al. · Compute-optimal training','arxiv.org/abs/2203.15556'],
+ bbt:['BBT · Permission to use works','bbt.info/information/permissions/'],
+ vedabase:['Vedabase · Bhagavad-gītā As It Is','vedabase.io/en/library/bg/'],
+ sft:['Hugging Face · Supervised fine-tuning','huggingface.co/docs/trl/en/sft_trainer'],
+ lorap:['Hu et al. · LoRA','arxiv.org/abs/2106.09685'],
+ qlorap:['Dettmers et al. · QLoRA','arxiv.org/abs/2305.14314'],
+ peft:['Hugging Face · LoRA configuration','huggingface.co/docs/peft/en/package_reference/lora'],
+ quant:['Hugging Face · Train quantised models','huggingface.co/docs/peft/main/en/developer_guides/quantization'],
+ nistrisk:['NIST · AI Risk Management Framework','www.nist.gov/itl/ai-risk-management-framework'],
+ ir:['NIST · Incident response','csrc.nist.gov/pubs/sp/800/61/r3/final'],
+ inj:['OWASP · Prompt injection prevention','cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html'],
+ supply:['SLSA · Build provenance','slsa.dev/spec/v1.0/provenance'],
+ ci:['NIST · Binomial confidence intervals','www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm'],
+ rust:['Rust · References and borrowing','doc.rust-lang.org/book/ch04-02-references-and-borrowing.html'],
+ rustatom:['Rust · Atomics','doc.rust-lang.org/nomicon/atomics.html'],
+ zero:['RustCrypto · Zeroize','docs.rs/zeroize/latest/zeroize/'],
+ bytes:['Python · Binary data layouts','docs.python.org/3/library/struct.html'],
+ aead:['Python cryptography · AEAD APIs','cryptography.io/en/latest/hazmat/primitives/aead/'],
+ rfc8439:['IETF · ChaCha20-Poly1305 example vectors','www.rfc-editor.org/rfc/rfc8439'],
+ keys:['OWASP · Key management','cheatsheetseries.owasp.org/cheatsheets/Key_Management_Cheat_Sheet.html'],
+ kv:['Hugging Face · KV cache strategies','huggingface.co/docs/transformers/en/kv_cache'],
+ paged:['Kwon et al. · PagedAttention','arxiv.org/abs/2309.06180'],
+ flash:['Dao et al. · FlashAttention','arxiv.org/abs/2205.14135'],
+ spec:['Leviathan et al. · Speculative decoding','arxiv.org/abs/2211.17192'],
+ slo:['Google SRE · Service level objectives','sre.google/sre-book/service-level-objectives/'],
+
  llm:['Google · Large language models','developers.google.com/machine-learning/crash-course/llm'],
  ml:['Google · Machine learning glossary','developers.google.com/machine-learning/glossary'],
  embeddings:['Google · Embeddings','developers.google.com/machine-learning/crash-course/embeddings'],

@@ -1,3 +1,4 @@
+import {studio,connectStudio,mountStudio} from './studio.js';
 import {skills,sections,workouts,byId,cardById,cards,sources} from './catalog.js';
 import {blank,restore,day,streak,count,complete,record,gate,pending,shuffle,gateQuiz} from './progress.js';
 import {icon as I} from './icons.js';
@@ -5,7 +6,7 @@ import {testsFor,pythonValue} from './grading.js';
 const $=s=>document.querySelector(s),root=$('#root'),sheet=$('#sheet'),key='skillloop.v1';
 const h=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const plural=(n,a,b=a+'s')=>n+' '+(n===1?a:b);
-let p=blank(),page='learn',session=null,warning='',worker=null,deadline,proposal,toastTimer;
+let p=blank(),page=location.hash==='#lab'?'lab':'learn',session=null,warning='',worker=null,deadline,proposal,toastTimer;
 try{const raw=localStorage.getItem(key);if(raw)p=restore(JSON.parse(raw))}
 catch{warning='Saved progress could not be read. You can still practise and export a backup.'}
 function save(){
@@ -27,7 +28,7 @@ function modal(title,body,extra=''){
  sheet.setAttribute('aria-labelledby','shtitle');if(!sheet.open)sheet.showModal();sheet.scrollTop=0;
 }
 const close=()=>{if(sheet.open)sheet.close()};
-const navigation=()=>`<nav aria-label="Main">${[['learn','book','Learn'],['practice','practice','Practice'],['saved','saved','Saved']].map(([id,ico,title])=>btn('nav',I(ico,20)+'<span>'+title+'</span>',page===id?'selected':'',id,'',page===id?'aria-current="page"':'')).join('')}</nav>`;
+const navigation=()=>`<nav aria-label="Main">${[['learn','book','Learn'],['practice','practice','Practice'],['lab','chip','Lab'],['saved','saved','Saved']].map(([id,ico,title])=>btn('nav',I(ico,20)+'<span>'+title+'</span>',page===id?'selected':'',id,'',page===id?'aria-current="page"':'')).join('')}</nav>`;
 function header(){
  return `<header class="top"><div class="bar wrap">${btn('nav','<img src="./assets/loop.svg" alt="" width="33" height="33">SkillLoop','brand','learn')}${navigation()}<div class="controls">${installButton()}<i class="divider"></i>${ib('search','search','Search workouts')}${btn('stats',I('flame',19,true)+streak(p),'streak','',plural(streak(p),'day')+' in a row · View activity')}${ib('settings','settings','Settings')}</div></div></header>`;
 }
@@ -43,7 +44,7 @@ function chooseSkill(){
 }
 const skillButton=()=>btn('skills',badge(active())+'<span>'+active().name+'</span>'+I('down',20),'skillpick');
 function sectionList(a){
- return a.sections.map(s=>btn('section',`<span class="smicon">${I(s.icon,21)}</span><span class="desc">${h(s.name)}<small>${plural(s.workouts.length,'workout')}</small></span>${doneCount(s)===s.workouts.length?I('check',19):s===current()?I('next',18):''}`,'row '+(s===current()?'current':''),s.id,'',s===current()?'aria-current="true"':'')).join('');
+ return a.sections.map(s=>btn('section',`<span class="smicon">${I(s.icon,21)}</span><span class="desc">${h(s.name)}<small>${s.level?s.level+' · ':''}${plural(s.workouts.length,'workout')}</small></span>${doneCount(s)===s.workouts.length?I('check',19):s===current()?I('next',18):''}`,'row '+(s===current()?'current':''),s.id,'',s===current()?'aria-current="true"':'')).join('');
 }
 function sidebar(){
  return `<aside>${skillButton()}${ib('install','download','Install app','','mobileInstall')}<div class="sidebody"><div class="sidetitle">Sections</div>${sectionList(active())}</div><div class="sidelower">${daily()}</div></aside>`;
@@ -58,7 +59,7 @@ function hero(s){
  const ratio=pct(s.workouts.reduce((t,w)=>t+count(w,p),0),s.workouts.reduce((t,w)=>t+w.cards.length,0));
  const what=gate(w,p)?'Take checkpoint':n===l?'Review section':count(w,p)?'Resume workout':n?'Next workout':'Start workout';
  return `<div class="hero ${s.skill}"><div class="art"></div><div class="herotext">
- <div class="eyebrow desksection">Section ${i} of ${a.sections.length}</div>${btn('sections','Section '+i+' of '+a.sections.length+I('down',16),'eyebrow chooseSection','','Choose section')}<h1>${h(s.name)}</h1>
+ <div class="eyebrow desksection">${s.level?s.level+' · ':''}Section ${i} of ${a.sections.length}</div>${btn('sections',(s.level?s.level+' · '+i+'/'+a.sections.length:'Section '+i+' of '+a.sections.length)+I('down',16),'eyebrow chooseSection','','Choose section')}<h1>${h(s.name)}</h1>
  <div class="progressinfo"><div class="tinycaption"><span>${n} of ${l} workouts</span><span>${ratio}%</span></div><div class="track" role="progressbar" aria-valuenow="${ratio}" aria-valuemin="0" aria-valuemax="100" aria-label="Section progress"><div style="width:${ratio}%"></div></div></div>
  ${btn(n===l?'mixed':'open',I('bolt',18,true)+what,'primary',w.id)}</div></div>`;
 }
@@ -85,6 +86,7 @@ function learn(){
  return `<main class="layout wrap">${sidebar()}<section class="workspace">
 
  ${hero(s)}
+ ${(['training','finetune'].includes(a.id)||s.id==='llm')?btn('nav',I('chip',23)+'<span class="desc">Train a tiny Transformer<small>Compare full fine-tuning, LoRA and QLoRA on your device.</small></span>','studio-link','lab'):''}
  <div class="heading"><h2>Workouts</h2><div class="views">${ib('grid','grid','Grid view','',p.view==='grid'?'chosen':'',18)}${ib('list','list','List view','',p.view==='list'?'chosen':'',20)}</div></div>
  ${path(s)}<div class="pathend">${next?btn('section','Next section','subtle',next.id):btn('skills','Explore skills','subtle')}</div>
  ${refs(s)}</section></main>`;
@@ -109,13 +111,14 @@ function saved(){
 }
 function render(scroll=false){
  if(session){renderSession(scroll);return}
- document.title='SkillLoop · '+(page==='learn'?current().name:page==='practice'?'Practice':'Saved');
+ document.title='SkillLoop · '+(page==='learn'?current().name:page==='practice'?'Practice':page==='lab'?'Training lab':'Saved');
  document.body.classList.remove('working');
- root.innerHTML=header()+(warning?'<p class="warning">'+h(warning)+'</p>':'')+(page==='learn'?learn():page==='practice'?practice():saved());
+ root.innerHTML=header()+(warning?'<p class="warning">'+h(warning)+'</p>':'')+(page==='learn'?learn():page==='practice'?practice():page==='lab'?studio():saved());
+ if(page==='lab')mountStudio();
  if(scroll)window.scrollTo(0,0);
 }
 function selectSection(id){
- p.section=id;page='learn';save();close();render(true);
+ p.section=id;page='learn';if(location.hash==='#lab')history.replaceState(null,'',location.pathname+location.search);save();close();render(true);
 }
 function searchResults(query){
  const words=query.toLowerCase().trim().split(/\s+/);
@@ -279,7 +282,7 @@ function summary(){
  const section=w&&sectionFor(w.section);
  const next=w&&nextWork(section);
  const extra=w&&!done?btn('resume','Finish remaining steps','primary wide',w.id):w&&done&&next&&!complete(next,p)?btn('open','Next workout','primary wide',next.id):test&&!done?btn('test','Retry checkpoint','primary wide',s.gate):!w&&!test&&misses.length?btn('retryset','Review missed steps','primary wide'):'';
- root.innerHTML=`<main class="summary"><div><span class="seal">${I(done?'check':'bolt',43,!done)}</span><h1>${title}</h1><p>${text}</p>${extra}${btn('leave',page==='learn'?'Back to section':page==='saved'?'Back to saved':'Back to practice',extra?'subtle wide':'primary wide')}</div></main>`;window.scrollTo(0,0);
+ root.innerHTML=`<main class="summary"><div><span class="seal">${I(done?'check':'bolt',43,!done)}</span><h1>${title}</h1><p>${text}</p>${extra}${btn('leave',page==='learn'?'Back to section':page==='saved'?'Back to saved':page==='lab'?'Back to lab':'Back to practice',extra?'subtle wide':'primary wide')}</div></main>`;window.scrollTo(0,0);
 }
 function stopCode(){
  clearTimeout(deadline);if(worker)worker.terminate();worker=null;
@@ -310,7 +313,7 @@ const actions={
  close,settings,stats,install,skills:chooseSkill,sections:showSections,scope:showSections,
  skill:id=>{const a=skills.find(a=>a.id===id);if(page==='practice'){p.section=a.sections[0].id;save();render();showSections()}else select(a)},
  section:id=>{if(page==='practice'){close();p.section=id;save();render(true)}else selectSection(id)},
- nav:id=>{page=id;close();render(true)},
+ nav:id=>{page=id;close();history.replaceState(null,'',location.pathname+location.search+(id==='lab'?'#lab':''));render(true)},
  grid:()=>{p.view='grid';save();render()},list:()=>{p.view='list';save();render()},
  open:id=>openWorkout(byId.get(id)),resume:id=>openWorkout(byId.get(id)),
  gate:showGate,
@@ -365,7 +368,7 @@ document.addEventListener('keydown',e=>{
  if(e.target.id==='editor'&&e.key==='Tab'&&!e.shiftKey){e.preventDefault();actions.insert('    ')}
  if(e.target.id==='editor'&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();runLab()}
  if(e.key==='Escape'&&session)leave();
- if(!session&&e.key==='/'&&!e.metaKey&&!e.ctrlKey){e.preventDefault();actions.search()}
+ if(!session&&!e.target.matches('textarea,input,select')&&e.key==='/'&&!e.metaKey&&!e.ctrlKey){e.preventDefault();actions.search()}
 });
 sheet.addEventListener('click',e=>{if(e.target===sheet){const r=sheet.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}});
 window.addEventListener('storage',e=>{if(!session&&!sheet.open&&e.key===key&&e.newValue){try{p=restore(JSON.parse(e.newValue));render()}catch{}}});
@@ -377,6 +380,8 @@ if('serviceWorker' in navigator){
  }).catch(()=>statusText('Offline storage unavailable in this browser.'));
  setTimeout(()=>{if(offline.startsWith('Checking'))statusText('Open online to finish offline setup.')},20000)
 }else statusText('This browser requires a connection.');
+connectStudio(selectSection);
+window.addEventListener('hashchange',()=>{if(!session&&location.hash==='#lab'){page='lab';close();render(true)}});
 if(location.hash==='#workout')history.replaceState(null,'',location.pathname+location.search);
 render();
 
