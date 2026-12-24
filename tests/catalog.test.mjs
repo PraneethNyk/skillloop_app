@@ -5,9 +5,9 @@ import vm from 'node:vm';
 import {skills,sections,byId,workouts,cards,cardById,sources} from '../dist/catalog.js';
 import {day,restore,blank,record,gate,gateQuiz,complete,count,pending,streak} from '../dist/progress.js';
 test('all subjects contain reachable, referenced workouts with stable identifiers',()=>{
- assert.equal(skills.length,6);
- assert.equal(sections.length,21);
- assert.equal(workouts.length,251);
+ assert.equal(skills.length,11);
+ assert.equal(sections.length,38);
+ assert.equal(workouts.length,339);
  assert.equal(byId.size,workouts.length);
  assert.equal(cardById.size,cards.length);
  assert.deepEqual(sections[0].workouts.map(w=>w.cards.length),[10,9,14,11,9,12,10]);
@@ -43,7 +43,7 @@ test('a mistake is immediately reviewable and does not count as completion',()=>
  for(const c of w.cards)record(p,c,true,'workout');
  assert.ok(complete(w,p));assert.equal(count(w,p),w.cards.length);
 });
-test('all eight checkpoints can be reached and cleared in order',()=>{
+test('all checkpoints can be reached and cleared in order',()=>{
  const p=blank();
  for(const s of sections)for(const i of s.gates){
    const w=s.workouts[i];assert.equal(gate(w,p),i);
@@ -52,7 +52,7 @@ test('all eight checkpoints can be reached and cleared in order',()=>{
    assert.ok(set.every(c=>c.kind==='check'&&s.workouts.indexOf(byId.get(c.workout))<i));
    p.gates.push(s.id+'/'+i);assert.equal(gate(w,p),undefined);
  }
- assert.equal(p.gates.length,8);
+ assert.equal(p.gates.length,25);
  assert.ok(workouts.every(w=>!gate(w,p)));
 });
 test('progress and notes survive backup, unknown cards are ignored',()=>{
