@@ -1,0 +1,14 @@
+SkillLoop
+Copyright (c) 2026 SkillLoop contributors
+Original code and study material released under the MIT License. See LICENSE in the source distribution.
+The learning material is independently authored. This project has no affiliation with Enki.
+The app includes an AI-generated illustration. No screenshots from third-party learning apps are distributed.
+
+Third-party notices
+Inter Variable — Inter Project Authors. SIL Open Font License 1.1, assets/Inter-OFL.txt
+https://github.com/rsms/inter
+
+Pyodide v0.27.7 — unmodified runtime files from the pyodide npm package. Mozilla Public License 2.0, runtime/MPL-2.0.txt
+Corresponding source and build scripts at https://github.com/pyodide/pyodide/tree/0.27.7
+CPython 3.12.7 is included in the WebAssembly runtime. See runtime/Python-license.txt and https://github.com/python/cpython/tree/v3.12.7
+See the upstream repositories for additional notices. External readings remain under their own terms.
