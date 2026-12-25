@@ -1,6 +1,6 @@
 {
   "name": "skillloop-workouts",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -9,6 +9,8 @@
     "test": "node --test tests/catalog.test.mjs tests/training.test.mjs",
     "setup:python": "node setup-runtime.mjs",
     "test:python": "python3 tests/check_examples.py && python3 tests/test_training.py",
+    "build:curriculum": "python3 tests/build_curriculum.py",
+    "test:notebooks": "python3 tests/check_notebooks.py",
     "bundle:training": "python3 tests/bundle_training.py"
   }
 }
