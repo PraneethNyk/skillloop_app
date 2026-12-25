@@ -10,8 +10,8 @@ test('all subjects contain reachable, referenced workouts with stable identifier
  assert.equal(workouts.length,339);
  assert.equal(byId.size,workouts.length);
  assert.equal(cardById.size,cards.length);
- assert.deepEqual(sections[0].workouts.map(w=>w.cards.length),[10,9,14,11,9,12,10]);
- assert.equal(byId.get('evals-graders').cards.length,11);
+ assert.deepEqual(sections[0].workouts.map(w=>w.cards.filter(c=>/\/[0-9]+$/.test(c.id)).length),[10,9,14,11,9,12,10]);
+ assert.equal(byId.get('evals-graders').cards.filter(c=>Number.isInteger(Number(c.id.split('/')[1]))).length,11);
  for(const s of sections){
   assert.ok(s.refs.length&&s.workouts.length,s.id);
   for(const ref of s.refs)assert.ok(sources[ref]?.[1],ref);
@@ -82,4 +82,66 @@ test('PWA icons, cache and relative subpath deployment',()=>{
    const png=readFileSync('dist/'+item.src);
    assert.equal(item.sizes,png.readUInt32BE(16)+'x'+png.readUInt32BE(20));
  }
+});
+
+import {fieldwork} from '../dist/fieldwork.js';
+import {notebook} from '../dist/notebooks.js';
+import {experimentFor} from '../dist/grading.js';
+import {reviewReady} from '../dist/progress.js';
+test('every topic has a teaching card, question, worked case, Python lab, deeper application and investigation',()=>{
+ const studies=new Set(),questions=new Set();
+ assert.equal(cards.length,2345);
+ for(const s of sections){
+  assert.ok(s.intro&&s.protocol&&s.project&&fieldwork[s.id]?.extension,s.id);
+  assert.ok(s.workouts[0].cards[0].lead);
+  assert.equal(s.workouts.flatMap(w=>w.cards).filter(c=>c.project).length,1);
+  assert.ok(s.workouts.at(-1).cards.at(-1).project);
+  for(const w of s.workouts){
+   const path=w.cards.map(c=>c.stage);
+   assert.deepEqual([...new Set(path)],[0,1,2,3,4,5],w.id);
+   assert.deepEqual(path,path.slice().sort(),w.id);
+   assert.equal(w.cards[0].kind,'read');
+   assert.equal(w.cards[1].kind,'check');
+   assert.equal(w.cards.filter(c=>c.kind==='lab').length,1);
+   const lab=w.cards.find(c=>c.kind==='lab');
+   assert.equal(lab.stage,3);
+   assert.ok(w.cards.some(c=>c.stage===2&&c.task&&c.example&&c.contrast));
+   assert.ok(w.cards.some(c=>c.stage===4&&c.experiment===lab.id&&c.body));
+   const research=w.cards.find(c=>c.study&&!c.project);
+   assert.ok(research?.fieldwork?.example&&research.prompt.endsWith('?'),w.id);
+   assert.equal(research.experiment,lab.id);
+   studies.add(research.prompt);questions.add(lab.prompt);
+   const nb=notebook(w);
+   assert.equal(nb.nbformat,4);
+   assert.equal(nb.cells[1].source.join(''),lab.starter);
+   assert.ok(nb.cells.every(c=>Array.isArray(c.source)));
+   for(const [args] of lab.cases)assert.doesNotThrow(()=>experimentFor(lab,JSON.stringify(args)));
+   assert.throws(()=>experimentFor(lab,'{}'));
+   assert.throws(()=>experimentFor(lab,'not JSON'));
+  }
+ }
+ assert.equal(studies.size,339);
+ assert.equal(questions.size,339);
+});
+test('legacy numeric IDs stay contiguous and retain state as new steps are introduced',()=>{
+ const old=blank();delete old.journal;
+ for(const w of workouts){
+  const ids=w.cards.filter(c=>/\/\d+$/.test(c.id)).map(c=>c.id);
+  for(let i=0;i<ids.length;i++)assert.ok(ids.includes(w.id+'/'+i));
+  old.done.push(...ids);
+ }
+ old.saved=[old.done[0],old.done.at(-1)];old.notes[old.saved[0]]='my note';
+ const p=restore(old);
+ assert.equal(p.done.length,861);assert.deepEqual(p.notes,old.notes);assert.deepEqual(p.saved,old.saved);
+ assert.ok(workouts.every(w=>!complete(w,p)));
+});
+test('research notes and evidence round trip and stay outside of timed reviews',()=>{
+ const p=blank(),study=cards.find(c=>c.study),entry=p.journal[study.id]={a0:'claim',a1:'method',a2:'evidence',a3:' '};
+ assert.ok(!reviewReady(entry));
+ entry.a3='future work';entry.observed='observed output';entry.input='[[1,3]]';entry.signed=true;
+ assert.ok(reviewReady(entry));
+ record(p,study,true,'workout');
+ assert.ok(!p.review[study.id]);
+ const backup=JSON.parse(JSON.stringify(p));backup.journal.missing={a1:'bogus'};
+ assert.deepEqual(restore(backup),p);
 });
