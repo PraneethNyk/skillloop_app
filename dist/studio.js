@@ -6,11 +6,11 @@ const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:3});
 let panel='train',raw='',rows=[],data,source='',waiting=false,done={},worker,mode='pretrain',steps=80,rank=4,preview=[],error='',preset=1,values=presets[preset].slice(1),all=false,custom=false;
 const btn=(id,txt,style='subtle',disabled=false)=>'<button class="'+style+'" type="button" data-ex="'+id+'" '+(disabled?'disabled':'')+'>'+txt+'</button>';
 const options=(a,x)=>a.map(n=>'<option '+(+x===+n?'selected':'')+'>'+n+'</option>').join('');
-const deck=[['pre','Pre-training','Understand the loss and build a training pipeline.'],['booklab','Vedabase project','Curate sources and test an original study aid.'],['fullft','Fine-tuning','Adapt the model and compare update rules.'],['secai','AI security','Trace risks and test permissions in a local sandbox.'],['memory','Systems & cryptography','Study memory, concurrency and vetted APIs.'],['serving','LLM infrastructure','Budget memory and benchmark a serving system.']];
+const deck=[['corpus','Build a GPT from scratch','Train a small model and build its tool harness.'],['pre','Pre-training','Understand the loss and build a training pipeline.'],['booklab','Vedabase project','Curate sources and test an original study aid.'],['fullft','Fine-tuning','Adapt the model and compare update rules.'],['secai','AI security','Trace risks and test permissions in a local sandbox.'],['memory','Systems & cryptography','Study memory, concurrency and vetted APIs.'],['serving','LLM infrastructure','Budget memory and benchmark a serving system.']];
 const badge=(n,t)=>'<div><b>'+n+'</b><small>'+t+'</small></div>';
 const link='<a class="kit" href="./SkillLoop-Training.zip" download>'+I('download',17)+'Download project</a>';
 export function studio(){
- return '<main class="wrap sl-studio"><div class="line sl-head"><h1>Training lab</h1>'+link+'</div><div class="sl-tabs">'+[['train','Experiment'],['scale','Scale planner'],['guide','Field guide']].map(([id,t])=>btn('panel-'+id,t,panel===id?'on':'')).join('')+'</div><div id="sl-panel"></div></main>';
+ return '<main class="wrap sl-studio"><div class="line sl-head"><h1>Training lab</h1>'+link+'</div><button data-do="nav" data-id="builder" class="studio-link">'+I('layers',22)+'<span class="desc">Model workshop<small>Train a GPT from scratch and run its tool harness.</small></span></button><div class="sl-tabs">'+[['train','Experiment'],['scale','Scale planner'],['guide','Field guide']].map(([id,t])=>btn('panel-'+id,t,panel===id?'on':'')).join('')+'</div><div id="sl-panel"></div></main>';
 }
 function redraw(){
  const host=$('#sl-panel');if(!host)return;

@@ -18334,5 +18334,2355 @@ export const guides = {
     "research": "Which evidence improves review consistency with the least duplicated work?"
    }
   ]
+ },
+ "corpus": {
+  "intro": "Start with a measurable task. You will collect labelled arithmetic requests, train a small decoder from random weights and inspect its behavior inside a working tool loop. Open Model workshop to run a first baseline.",
+  "protocol": "Freeze a source snapshot and its held-out groups. Change one inclusion rule, repeat with the same seeds and record coverage by source and the effect on downstream success.",
+  "project": "Deliver a versioned data card for the workshop. Include two new original phrasings, a rejected duplicate, the rights ledger, language coverage, split counts, one leakage test and a deletion drill.",
+  "tasks": [
+   {
+    "prompt": "Each row is [correct model decision, correct tool outcome]. Return [decision successes, complete successes]. Count a complete success only when both are true.",
+    "cases": [
+     [
+      [
+       [
+        [
+         true,
+         true
+        ],
+        [
+         true,
+         false
+        ],
+        [
+         false,
+         true
+        ]
+       ]
+      ],
+      [
+       2,
+       1
+      ]
+     ],
+     [
+      [
+       []
+      ],
+      [
+       0,
+       0
+      ]
+     ],
+     [
+      [
+       [
+        [
+         false,
+         false
+        ]
+       ]
+      ],
+      [
+       0,
+       0
+      ]
+     ],
+     [
+      [
+       [
+        [
+         true,
+         true
+        ],
+        [
+         true,
+         true
+        ]
+       ]
+      ],
+      [
+       2,
+       2
+      ]
+     ]
+    ],
+    "solution": "    return [sum(m for m,t in x),sum(m and t for m,t in x)]",
+    "why": "Keep a separate counter for each stage so that a broken tool cannot be mistaken for a weaker model.",
+    "advanced": "In a four-way intervention, swap model and tool independently. A stable route rate with a falling result rate suggests checking tool execution, observation formatting or finalization. Correct declines need a different expected outcome from valid tool calls.",
+    "research": "If you freeze the same decision log and change only the calculator, which errors disappear and what does that say about attribution?"
+   },
+   {
+    "prompt": "Rows are [ID, approved, reviewed, removed]. Return the eligible IDs in order. Require explicit true approval and review and explicit false removal.",
+    "cases": [
+     [
+      [
+       [
+        [
+         "A",
+         true,
+         true,
+         false
+        ],
+        [
+         "B",
+         true,
+         false,
+         false
+        ],
+        [
+         "C",
+         true,
+         true,
+         true
+        ]
+       ]
+      ],
+      [
+       "A"
+      ]
+     ],
+     [
+      [
+       []
+      ],
+      []
+     ],
+     [
+      [
+       [
+        [
+         "D",
+         null,
+         true,
+         false
+        ]
+       ]
+      ],
+      []
+     ],
+     [
+      [
+       [
+        [
+         "E",
+         true,
+         true,
+         null
+        ],
+        [
+         "F",
+         true,
+         true,
+         false
+        ]
+       ]
+      ],
+      [
+       "F"
+      ]
+     ]
+    ],
+    "solution": "    return [k for k,a,r,d in x if a is True and r is True and d is False]",
+    "why": "Treat missing evidence as an unresolved decision and keep the document out of the training snapshot.",
+    "advanced": "In a larger pipeline, join derived rows back to immutable parent IDs before publishing a shard manifest. Simulate revocation after deduplication and verify whether the retained copy has its own permission record.",
+    "research": "How many derived rows survive a simulated deletion when filtering by current document ID versus full source lineage?"
+   },
+   {
+    "prompt": "For [kept, examined] counts, return retention per group rounded to three decimals. Use None when no sample was examined.",
+    "cases": [
+     [
+      [
+       [
+        [
+         900,
+         1000
+        ],
+        [
+         40,
+         100
+        ]
+       ]
+      ],
+      [
+       0.9,
+       0.4
+      ]
+     ],
+     [
+      [
+       []
+      ],
+      []
+     ],
+     [
+      [
+       [
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         3
+        ]
+       ]
+      ],
+      [
+       null,
+       0.0
+      ]
+     ],
+     [
+      [
+       [
+        [
+         2,
+         3
+        ],
+        [
+         1,
+         1
+        ]
+       ]
+      ],
+      [
+       0.667,
+       1.0
+      ]
+     ]
+    ],
+    "solution": "    return [round(kept/n,3) if n else None for kept,n in x]",
+    "why": "Use the examined count as the denominator within each group.",
+    "advanced": "A retention gap might indicate poor extraction, unusual script or real quality differences. Audit a stratified sample of both classes and estimate false rejection per group. Record selection probabilities so the audit can be reweighted to the source population.",
+    "research": "Does a single global quality threshold discard more useful mathematics or code than a format-aware filter at equal total volume?"
+   },
+   {
+    "prompt": "Given [pairs of connected IDs, starting ID], return the sorted IDs in its undirected connected component, including the start.",
+    "cases": [
+     [
+      [
+       [
+        [
+         [
+          "A",
+          "B"
+         ],
+         [
+          "B",
+          "C"
+         ],
+         [
+          "E",
+          "F"
+         ]
+        ],
+        "A"
+       ]
+      ],
+      [
+       "A",
+       "B",
+       "C"
+      ]
+     ],
+     [
+      [
+       [
+        [],
+        "Y"
+       ]
+      ],
+      [
+       "Y"
+      ]
+     ],
+     [
+      [
+       [
+        [
+         [
+          "A",
+          "B"
+         ],
+         [
+          "C",
+          "B"
+         ]
+        ],
+        "C"
+       ]
+      ],
+      [
+       "A",
+       "B",
+       "C"
+      ]
+     ],
+     [
+      [
+       [
+        [
+         [
+          "A",
+          "B"
+         ],
+         [
+          "B",
+          "A"
+         ],
+         [
+          "D",
+          "D"
+         ]
+        ],
+        "D"
+       ]
+      ],
+      [
+       "D"
+      ]
+     ],
+     [
+      [
+       [
+        [
+         [
+          "x",
+          "y"
+         ],
+         [
+          "y",
+          "z"
+         ],
+         [
+          "z",
+          "x"
+         ]
+        ],
+        "z"
+       ]
+      ],
+      [
+       "x",
+       "y",
+       "z"
+      ]
+     ]
+    ],
+    "solution": "    edges,start=x\n    seen={start}\n    stack=[start]\n    while stack:\n        node=stack.pop()\n        for a,b in edges:\n            if node in (a,b):\n                other=b if a==node else a\n                if other not in seen:\n                    seen.add(other)\n                    stack.append(other)\n    return sorted(seen)",
+    "why": "Traverse every reviewed relationship in both directions until no new related IDs remain.",
+    "advanced": "The example scans edges repeatedly for clarity. At corpus scale build adjacency lists or use union–find. Neither solves false matches. Compare clusters at multiple shingle thresholds and inspect the largest change in component size.",
+    "research": "When does a boilerplate paragraph connect previously separate sources and how much held-out leakage does grouping prevent?"
+   },
+   {
+    "prompt": "Given [total tokens, percentage allocated, unique tokens], return equivalent passes rounded to 3 decimals. Return None if the pool is empty.",
+    "cases": [
+     [
+      [
+       [
+        1000000,
+        20,
+        50000
+       ]
+      ],
+      4.0
+     ],
+     [
+      [
+       [
+        10,
+        30,
+        0
+       ]
+      ],
+      null
+     ],
+     [
+      [
+       [
+        120,
+        25,
+        60
+       ]
+      ],
+      0.5
+     ],
+     [
+      [
+       [
+        100,
+        0,
+        5
+       ]
+      ],
+      0.0
+     ],
+     [
+      [
+       [
+        200,
+        25,
+        30
+       ]
+      ],
+      1.667
+     ]
+    ],
+    "solution": "    return round(x[0]*x[1]/100/x[2],3) if x[2] else None",
+    "why": "Divide source exposure in tokens by the size of the unique source pool.",
+    "advanced": "Four effective passes with replacement can still miss a particular example. For M equally likely documents and k independent draws the chance a document is missed is (1−1/M)^k. Track both unique families and consumed tokens in a real run.",
+    "research": "At a fixed token budget, do extra passes over high-quality examples help more than adding unseen but noisier examples?"
+   }
+  ]
+ },
+ "decoder": {
+  "intro": "Turn documents into next-token examples. Inspect the shapes, causal mask and gradient before trusting a decreasing loss. The workshop package includes the numerical operations in training/trainer.js.",
+  "protocol": "Freeze a tiny batch and the starting weights. Document the expected tensor shape, compute a hand example and check it against the implementation. Perturb an input or weight and measure the effect.",
+  "project": "Draw the forward path of the bundled decoder and annotate every tensor for a five-token request. Validate a causal prefix and one gradient numerically. Propose a pre-normalized replacement with its shape and parameter budget.",
+  "tasks": [
+   {
+    "prompt": "Given [symbol list, pair], merge matching adjacent symbols in one left-to-right non-overlapping pass. Return the new list.",
+    "cases": [
+     [
+      [
+       [
+        [
+         "a",
+         "b",
+         "a",
+         "b"
+        ],
+        [
+         "a",
+         "b"
+        ]
+       ]
+      ],
+      [
+       "ab",
+       "ab"
+      ]
+     ],
+     [
+      [
+       [
+        [
+         "a",
+         "a",
+         "a"
+        ],
+        [
+         "a",
+         "a"
+        ]
+       ]
+      ],
+      [
+       "aa",
+       "a"
+      ]
+     ],
+     [
+      [
+       [
+        [],
+        [
+         "x",
+         "y"
+        ]
+       ]
+      ],
+      []
+     ],
+     [
+      [
+       [
+        [
+         "ab",
+         "c",
+         "a"
+        ],
+        [
+         "ab",
+         "c"
+        ]
+       ]
+      ],
+      [
+       "abc",
+       "a"
+      ]
+     ],
+     [
+      [
+       [
+        [
+         "x"
+        ],
+        [
+         "x",
+         "x"
+        ]
+       ]
+      ],
+      [
+       "x"
+      ]
+     ]
+    ],
+    "solution": "    seq,pair=x\n    out=[]\n    i=0\n    while i<len(seq):\n        match=seq[i:i+2]==pair\n        out.append(''.join(pair) if match else seq[i])\n        i+=2 if match else 1\n    return out",
+    "why": "A merge consumes two original positions before scanning again, so three identical symbols yield one merged token and one original token.",
+    "advanced": "Production BPE implementations store token IDs and a ranked merge table to preserve boundaries. To compare lossless tokenizers use summed negative log likelihood divided by ln(2) and the number of source bytes, keeping normalization and evaluation documents identical.",
+    "research": "How does changing vocabulary size affect bits per byte, long-document truncation and the output projection cost across scripts?"
+   },
+   {
+    "prompt": "Input is a list of document IDs aligned to tokens. Return one integer per next-token target, 1 for the same document, 0 across a boundary.",
+    "cases": [
+     [
+      [
+       [
+        1,
+        1,
+        1,
+        2,
+        2,
+        2
+       ]
+      ],
+      [
+       1,
+       1,
+       0,
+       1,
+       1
+      ]
+     ],
+     [
+      [
+       []
+      ],
+      []
+     ],
+     [
+      [
+       [
+        1
+       ]
+      ],
+      []
+     ],
+     [
+      [
+       [
+        1,
+        2,
+        3
+       ]
+      ],
+      [
+       0,
+       0
+      ]
+     ],
+     [
+      [
+       [
+        7,
+        7,
+        8,
+        8,
+        9
+       ]
+      ],
+      [
+       1,
+       0,
+       1,
+       0
+      ]
+     ]
+    ],
+    "solution": "    return [int(a==b) for a,b in zip(x,x[1:])]",
+    "why": "There is one fewer next-token target than input tokens in an unpadded sequence.",
+    "advanced": "Blocking a boundary loss alone still allows later positions to attend to earlier documents. Use a causal block mask and reset positions where appropriate. Compare logits on the second document after replacing only the first document.",
+    "research": "Does masking cross-document targets alone prevent an unrelated prefix from changing the second document’s logits?"
+   },
+   {
+    "prompt": "Given [scaled scores, scalar values, zero-based query index], return the causal softmax weighted value rounded to four decimals. Arrays are nonempty and aligned.",
+    "cases": [
+     [
+      [
+       [
+        [
+         0,
+         0,
+         9
+        ],
+        [
+         2,
+         8,
+         100
+        ],
+        1
+       ]
+      ],
+      5.0
+     ],
+     [
+      [
+       [
+        [
+         1000,
+         1000
+        ],
+        [
+         4,
+         6
+        ],
+        1
+       ]
+      ],
+      5.0
+     ],
+     [
+      [
+       [
+        [
+         0,
+         9
+        ],
+        [
+         7,
+         8
+        ],
+        0
+       ]
+      ],
+      7.0
+     ],
+     [
+      [
+       [
+        [
+         1,
+         2,
+         3
+        ],
+        [
+         0,
+         1,
+         2
+        ],
+        2
+       ]
+      ],
+      1.5752
+     ],
+     [
+      [
+       [
+        [
+         -1000,
+         -999
+        ],
+        [
+         8,
+         4
+        ],
+        1
+       ]
+      ],
+      5.0758
+     ]
+    ],
+    "solution": "    from math import exp\n    s,v,i=x\n    s=s[:i+1]\n    m=max(s)\n    w=[exp(a-m) for a in s]\n    return round(sum(a*b for a,b in zip(w,v))/sum(w),4)",
+    "why": "Restrict to visible positions before subtracting the row maximum, then divide by the sum of exponentials.",
+    "advanced": "A dense score matrix for 16 heads and 8192 tokens contains over one billion entries. Tiled exact attention updates a running maximum, denominator and weighted sum per row. Rescale old terms when the maximum increases and avoid storing the whole matrix.",
+    "research": "Can a blockwise implementation match the dense row for extreme logits while reducing peak memory as context grows?"
+   },
+   {
+    "prompt": "For [width d, feed-forward width f, blocks L], return the total number of bias-free projections’ weights across L blocks. Each block has four d by d attention matrices and three SwiGLU matrices. Exclude norms and embeddings.",
+    "cases": [
+     [
+      [
+       [
+        4,
+        8,
+        1
+       ]
+      ],
+      160
+     ],
+     [
+      [
+       [
+        8,
+        16,
+        2
+       ]
+      ],
+      1280
+     ],
+     [
+      [
+       [
+        64,
+        128,
+        3
+       ]
+      ],
+      122880
+     ],
+     [
+      [
+       [
+        16,
+        32,
+        0
+       ]
+      ],
+      0
+     ],
+     [
+      [
+       [
+        32,
+        96,
+        4
+       ]
+      ],
+      53248
+     ]
+    ],
+    "solution": "    return x[2]*(4*x[0]**2+3*x[0]*x[1])",
+    "why": "Count each rectangular projection as input width multiplied by output width before summing across layers.",
+    "advanced": "If grouped-query attention uses a fraction r of the original KV heads, replace 4d² by (2+2r)d² for the attention projections. Check that query head count is divisible by KV head count. Tying the vocabulary matrix removes another Vd weights.",
+    "research": "At matched total parameters, does spending fewer weights on key and value projections improve the trade-off between latency and held-out loss?"
+   },
+   {
+    "prompt": "For [probabilities, zero-based target], return the one-position cross-entropy gradient with respect to logits rounded to 6 decimals.",
+    "cases": [
+     [
+      [
+       [
+        [
+         0.2,
+         0.3,
+         0.5
+        ],
+        1
+       ]
+      ],
+      [
+       0.2,
+       -0.7,
+       0.5
+      ]
+     ],
+     [
+      [
+       [
+        [
+         1
+        ],
+        0
+       ]
+      ],
+      [
+       0
+      ]
+     ],
+     [
+      [
+       [
+        [
+         0.8,
+         0.2
+        ],
+        0
+       ]
+      ],
+      [
+       -0.2,
+       0.2
+      ]
+     ],
+     [
+      [
+       [
+        [
+         0.01,
+         0.02,
+         0.97
+        ],
+        2
+       ]
+      ],
+      [
+       0.01,
+       0.02,
+       -0.03
+      ]
+     ],
+     [
+      [
+       [
+        [
+         0.5,
+         0.5
+        ],
+        0
+       ]
+      ],
+      [
+       -0.5,
+       0.5
+      ]
+     ]
+    ],
+    "solution": "    return [round(p-int(i==x[1]),6) for i,p in enumerate(x[0])]",
+    "why": "Subtract one at the target class and leave every other probability unchanged.",
+    "advanced": "For a numerical check take the loss difference at z+h and z−h and divide by 2h. Large h introduces truncation error, while very small h amplifies round-off. Repeat for an early embedding and output weight to test both residual and direct paths.",
+    "research": "Which range of finite-difference step sizes minimizes error in float32 and float64, and how does this change for a saturated softmax?"
+   }
+  ]
+ },
+ "runscale": {
+  "intro": "Scale only after a controlled pilot. Work from a token budget to a device layout, then test a restart before trusting the projected cost.",
+  "protocol": "For each candidate scale record token count, hardware, precision, sustained throughput, peak memory, validation loss, checkpoint time and seeds. Hold out a larger run to assess the extrapolation.",
+  "project": "Build a three-scale run plan for a phone pilot, a single accelerator and a cluster. Include a measured phone run, explicit hypothetical hardware rates, wall-time estimates, replica arithmetic, a restart drill and conditions for cancellation.",
+  "tasks": [
+   {
+    "prompt": "Given [parameters, tokens, global tokens per second], return [estimated dense FLOPs, ideal hours rounded to two decimals]. Throughput is positive.",
+    "cases": [
+     [
+      [
+       [
+        100000000,
+        2000000000,
+        25000
+       ]
+      ],
+      [
+       1200000000000000000,
+       22.22
+      ]
+     ],
+     [
+      [
+       [
+        125000000,
+        2500000000,
+        50000
+       ]
+      ],
+      [
+       1875000000000000000,
+       13.89
+      ]
+     ],
+     [
+      [
+       [
+        1000000000,
+        20000000000,
+        100000
+       ]
+      ],
+      [
+       120000000000000000000,
+       55.56
+      ]
+     ],
+     [
+      [
+       [
+        100,
+        0,
+        10
+       ]
+      ],
+      [
+       0,
+       0.0
+      ]
+     ],
+     [
+      [
+       [
+        10,
+        3600,
+        1
+       ]
+      ],
+      [
+       216000,
+       1.0
+      ]
+     ]
+    ],
+    "solution": "    return [6*x[0]*x[1],round(x[1]/x[2]/3600,2)]",
+    "why": "Use the dense compute approximation for budget comparisons and the measured processing rate for time.",
+    "advanced": "At a fixed approximate budget C choose several N and set D near C/(6N). Tune learning rates on validation, repeat seeds, fit loss versus log model size near the observed minimum and reserve another budget to test the predicted optimum. A ratio inferred on one corpus may not transfer.",
+    "research": "How well does a mixture ranking from short pilots predict the ranking under a tenfold increase in compute?"
+   },
+   {
+    "prompt": "Given rows [summed loss, target count], return global mean loss rounded to 4 decimals or None for no supervised targets.",
+    "cases": [
+     [
+      [
+       [
+        [
+         12,
+         3
+        ],
+        [
+         14,
+         7
+        ]
+       ]
+      ],
+      2.6
+     ],
+     [
+      [
+       [
+        [
+         3,
+         1
+        ],
+        [
+         0,
+         0
+        ]
+       ]
+      ],
+      3.0
+     ],
+     [
+      [
+       []
+      ],
+      null
+     ],
+     [
+      [
+       [
+        [
+         0,
+         0
+        ]
+       ]
+      ],
+      null
+     ],
+     [
+      [
+       [
+        [
+         4,
+         2
+        ],
+        [
+         6,
+         1
+        ]
+       ]
+      ],
+      3.3333
+     ]
+    ],
+    "solution": "    n=sum(r[1] for r in x)\n    return round(sum(r[0] for r in x)/n,4) if n else None",
+    "why": "Accumulate numerators and counts across the entire optimizer update before forming a mean.",
+    "advanced": "A rank can contribute zero labels while participating in all reductions. All workers must agree on skipping a globally empty update. With gradient averaging across R ranks, multiply the local summed losses by R divided by the global count.",
+    "research": "How much does equal weighting of microbatch means bias gradients when long and short answers correlate with task difficulty?"
+   },
+   {
+    "prompt": "For [gradient vector, positive cap] return the global norm-clipped vector rounded to 5 decimals. Preserve zero vectors.",
+    "cases": [
+     [
+      [
+       [
+        [
+         3,
+         4
+        ],
+        1
+       ]
+      ],
+      [
+       0.6,
+       0.8
+      ]
+     ],
+     [
+      [
+       [
+        [
+         0,
+         0
+        ],
+        2
+       ]
+      ],
+      [
+       0,
+       0
+      ]
+     ],
+     [
+      [
+       [
+        [
+         0.2,
+         -0.4
+        ],
+        1
+       ]
+      ],
+      [
+       0.2,
+       -0.4
+      ]
+     ],
+     [
+      [
+       [
+        [
+         -6,
+         8
+        ],
+        5
+       ]
+      ],
+      [
+       -3.0,
+       4.0
+      ]
+     ],
+     [
+      [
+       [
+        [],
+        1
+       ]
+      ],
+      []
+     ]
+    ],
+    "solution": "    g,cap=x\n    n=sum(t*t for t in g)**0.5\n    scale=min(1,cap/n) if n else 1\n    return [round(t*scale,5) for t in g]",
+    "why": "Use one shared scale factor, at most one, for all components.",
+    "advanced": "For a sharded model aggregate the squared norms of unique shards, avoiding replicated parameters counted twice. If the norm is non-finite, preserve the last good state and replay the offending batch in full precision. Clipping alone cannot repair invalid arithmetic.",
+    "research": "Does a tighter norm cap reduce instability or merely slow learning when comparing equal target counts and identical data order?"
+   },
+   {
+    "prompt": "For [devices, tensor degree, pipeline degree, microbatch, accumulation], return independent sequences per update or None for an indivisible layout. Inputs are positive.",
+    "cases": [
+     [
+      [
+       [
+        16,
+        2,
+        4,
+        3,
+        5
+       ]
+      ],
+      30
+     ],
+     [
+      [
+       [
+        8,
+        2,
+        1,
+        4,
+        2
+       ]
+      ],
+      32
+     ],
+     [
+      [
+       [
+        7,
+        2,
+        2,
+        1,
+        1
+       ]
+      ],
+      null
+     ],
+     [
+      [
+       [
+        1,
+        1,
+        1,
+        1,
+        1
+       ]
+      ],
+      1
+     ],
+     [
+      [
+       [
+        24,
+        3,
+        2,
+        2,
+        4
+       ]
+      ],
+      32
+     ]
+    ],
+    "solution": "    n,t,p,b,k=x\n    return None if n%(t*p) else n//(t*p)*b*k",
+    "why": "The product of tensor and pipeline degrees tells you how many devices cooperate on one model replica.",
+    "advanced": "More pipeline stages can introduce idle slots while work fills and drains. In a simple balanced forward pipeline with P stages and M microbatches the idealized busy fraction is M/(M+P−1). Real backward schedules and communication change this estimate.",
+    "research": "Which parallel layout maximizes unique supervised tokens per second under a fixed global batch and peak-memory ceiling?"
+   },
+   {
+    "prompt": "Input rows are [step, present shard count, expected count, committed]. Return the latest complete committed step or None. Counts are already verified unique and from the correct revision.",
+    "cases": [
+     [
+      [
+       [
+        [
+         90,
+         4,
+         4,
+         true
+        ],
+        [
+         100,
+         3,
+         4,
+         true
+        ],
+        [
+         110,
+         4,
+         4,
+         false
+        ]
+       ]
+      ],
+      90
+     ],
+     [
+      [
+       []
+      ],
+      null
+     ],
+     [
+      [
+       [
+        [
+         2,
+         2,
+         2,
+         false
+        ]
+       ]
+      ],
+      null
+     ],
+     [
+      [
+       [
+        [
+         15,
+         2,
+         2,
+         true
+        ],
+        [
+         1,
+         2,
+         2,
+         true
+        ]
+       ]
+      ],
+      15
+     ],
+     [
+      [
+       [
+        [
+         0,
+         1,
+         1,
+         true
+        ]
+       ]
+      ],
+      0
+     ]
+    ],
+    "solution": "    return max((n for n,k,t,ok in x if ok and k==t and t>0),default=None)",
+    "why": "Choose by committed training step instead of last-modified time.",
+    "advanced": "Validate data revision, shard identity and tensor shapes before loading. A short replay should compare next sample IDs and learning rates exactly and losses within a documented tolerance. A file containing inference weights alone cannot resume the original optimizer trajectory.",
+    "research": "What diverges first after a restart if only the sampler cursor is reset, and can validation loss alone detect the repetition?"
+   }
+  ]
+ },
+ "posttrain": {
+  "intro": "Move from an unconditional text predictor to an action policy. Study the difference between supervised examples, preference pairs and a reward computed from a verifiable outcome.",
+  "protocol": "Start all treatments from the same base revision. Freeze the validation prompts, action menu and maximum calls. Measure exact commands, end outcomes and unjustified attempts separately across seeds.",
+  "project": "Compare the base, supervised and reward-trained checkpoints under the same decoding rule. Supply one preference pair and the DPO margin. Explain a mismatch between training reward and task success and design a second verifier.",
+  "tasks": [
+   {
+    "prompt": "Input is a list of role names aligned with target tokens. Return a list of integers scoring only assistant targets. End markers inherit their speaker’s role.",
+    "cases": [
+     [
+      [
+       [
+        "user",
+        "assistant",
+        "tool",
+        "assistant"
+       ]
+      ],
+      [
+       0,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       []
+      ],
+      []
+     ],
+     [
+      [
+       [
+        "system",
+        "tool"
+       ]
+      ],
+      [
+       0,
+       0
+      ]
+     ],
+     [
+      [
+       [
+        "assistant",
+        "assistant",
+        "user"
+       ]
+      ],
+      [
+       1,
+       1,
+       0
+      ]
+     ],
+     [
+      [
+       [
+        "user"
+       ]
+      ],
+      [
+       0
+      ]
+     ]
+    ],
+    "solution": "    return [int(role=='assistant') for role in x]",
+    "why": "Build the loss mask against target positions after shifting, including assistant end tokens.",
+    "advanced": "A role marker inside user text is data. Construct the true role spans from structured records before tokenization. Decode and inspect only labels with nonzero weight to catch off-by-one errors, truncation and accidental tool supervision.",
+    "research": "When prompts are ten times longer than answers, how do response-only and full-sequence training affect valid action completion at equal updates?"
+   },
+   {
+    "prompt": "Given a nonempty list of candidates, each a list of strictly positive token probabilities including EOS, return the first index with greatest total log probability.",
+    "cases": [
+     [
+      [
+       [
+        [
+         0.6,
+         0.3
+        ],
+        [
+         0.4,
+         0.8
+        ]
+       ]
+      ],
+      1
+     ],
+     [
+      [
+       [
+        [
+         0.5
+        ],
+        [
+         0.5
+        ]
+       ]
+      ],
+      0
+     ],
+     [
+      [
+       [
+        [
+         0.7,
+         0.7
+        ],
+        [
+         0.3,
+         0.9
+        ]
+       ]
+      ],
+      0
+     ],
+     [
+      [
+       [
+        [
+         0.01,
+         0.01
+        ],
+        [
+         0.2,
+         0.3
+        ],
+        [
+         0.79,
+         0.01
+        ]
+       ]
+      ],
+      1
+     ]
+    ],
+    "solution": "    from math import log\n    scores=[sum(log(p) for p in row) for row in x]\n    return scores.index(max(scores))",
+    "why": "Taking logs turns a product of conditional probabilities into a sum without changing the ordering.",
+    "advanced": "Exhaustive comparison is feasible for the four short commands in the workshop. Larger schemas need prefix sharing or grammar-constrained decoding. Constraining a token locally and renormalizing can change the ranking relative to globally scoring complete sequences.",
+    "research": "How often does a four-command menu hide invalid free-form generations and what happens to the cost of inference?"
+   },
+   {
+    "prompt": "Given [chosen policy logp, chosen reference logp, rejected policy logp, rejected reference logp, beta], return the DPO loss rounded to 5 decimals, including for a large margin.",
+    "cases": [
+     [
+      [
+       [
+        -2,
+        -3,
+        -4,
+        -4.5,
+        0.2
+       ]
+      ],
+      0.6444
+     ],
+     [
+      [
+       [
+        -1,
+        -1,
+        -2,
+        -2,
+        1
+       ]
+      ],
+      0.69315
+     ],
+     [
+      [
+       [
+        -1100,
+        -10,
+        -2,
+        -2,
+        1
+       ]
+      ],
+      1090.0
+     ],
+     [
+      [
+       [
+        -1,
+        -1200,
+        -1,
+        -1,
+        1
+       ]
+      ],
+      0.0
+     ],
+     [
+      [
+       [
+        -5,
+        -4,
+        -2,
+        -4,
+        0.5
+       ]
+      ],
+      1.70141
+     ]
+    ],
+    "solution": "    from math import exp,log1p\n    p,q,r,s,b=x\n    z=-b*((p-q)-(r-s))\n    return round(max(z,0)+log1p(exp(-abs(z))),5)",
+    "why": "Compute z as minus beta times the margin, then evaluate softplus stably as max(z,0) + log(1 + exp(−abs(z))).",
+    "advanced": "At identical policy and reference the loss is ln 2. More favorable relative odds reduce loss. Compare a response pair with length-matched alternatives and inspect chosen and rejected probabilities separately. A better margin can coexist with lower probabilities for both answers.",
+    "research": "Does the preference model still select the factually correct answer when the distractor is longer and more polished?"
+   },
+   {
+    "prompt": "Input is [probabilities, rewards] over the same menu. Return the gradient of expected reward with respect to action logits rounded to 6 decimals. Ignore KL here.",
+    "cases": [
+     [
+      [
+       [
+        [
+         0.5,
+         0.3,
+         0.2
+        ],
+        [
+         1,
+         0,
+         0
+        ]
+       ]
+      ],
+      [
+       0.25,
+       -0.15,
+       -0.1
+      ]
+     ],
+     [
+      [
+       [
+        [
+         1
+        ],
+        [
+         1
+        ]
+       ]
+      ],
+      [
+       0
+      ]
+     ],
+     [
+      [
+       [
+        [
+         0.4,
+         0.6
+        ],
+        [
+         2,
+         2
+        ]
+       ]
+      ],
+      [
+       0.0,
+       0.0
+      ]
+     ],
+     [
+      [
+       [
+        [
+         0.1,
+         0.9
+        ],
+        [
+         0,
+         1
+        ]
+       ]
+      ],
+      [
+       -0.09,
+       0.09
+      ]
+     ],
+     [
+      [
+       [
+        [
+         0.5,
+         0.5
+        ],
+        [
+         -1,
+         1
+        ]
+       ]
+      ],
+      [
+       -0.5,
+       0.5
+      ]
+     ]
+    ],
+    "solution": "    p,r=x\n    baseline=sum(a*b for a,b in zip(p,r))\n    return [round(a*(b-baseline),6) for a,b in zip(p,r)]",
+    "why": "Multiply each probability by its reward minus mean reward to obtain the exact softmax gradient for this small menu.",
+    "advanced": "The workshop additionally subtracts beta times the log policy-to-reference ratio from each reward before centering, yielding the gradient of a KL-regularized objective. Enumeration removes sampling variance here. Longer trajectories require credit assignment and independent evaluation.",
+    "research": "Which penalty strength improves held-out success while limiting drift from the supervised policy across three seeds?"
+   },
+   {
+    "prompt": "Each record is [required operation, proposed operation, expected value, returned value]. Return the indices accepted by a value-only check despite a wrong operation.",
+    "cases": [
+     [
+      [
+       [
+        [
+         "multiply",
+         "add",
+         4,
+         4
+        ],
+        [
+         "add",
+         "add",
+         5,
+         5
+        ]
+       ]
+      ],
+      [
+       0
+      ]
+     ],
+     [
+      [
+       []
+      ],
+      []
+     ],
+     [
+      [
+       [
+        [
+         "add",
+         "multiply",
+         8,
+         16
+        ]
+       ]
+      ],
+      []
+     ],
+     [
+      [
+       [
+        [
+         "a",
+         "b",
+         0,
+         0
+        ],
+        [
+         "b",
+         "a",
+         1,
+         1
+        ]
+       ]
+      ],
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    "solution": "    return [i for i,(a,b,v,w) in enumerate(x) if v==w and a!=b]",
+    "why": "Compare the required operation with the observed trace separately from the final number.",
+    "advanced": "Add counterfactual pairs with equal results and unequal results. A training reward can be satisfied by shortcuts if it omits policy checks. Report false accepts against a separately reviewed rubric and audit a random sample of successes.",
+    "research": "Does adding trace constraints reduce accidental successes without rejecting valid alternative implementations on a broader task?"
+   }
+  ]
+ },
+ "toolruntime": {
+  "intro": "Give model outputs precise meanings. A request can be a proposal, a tool observation or a final answer. The host keeps authority and rejects transitions outside the protocol.",
+  "protocol": "Replay the same action log under two policies. Keep permission rules outside the transcript. Record attempted and executed actions, stop reason, retained evidence and output. Test zero as a legitimate value.",
+  "project": "Build a two-tool harness with typed inputs, a one-call limit, explicit decline and a result tied to the request. Submit one ordinary trace, one blocked trace and one wrong-operation trace. Identify which check catches each failure.",
+  "tasks": [
+   {
+    "prompt": "Return True only for a complete sequence of events matching either a single decline or one call followed by observation and final. No later event is allowed.",
+    "cases": [
+     [
+      [
+       [
+        "call",
+        "observation",
+        "final"
+       ]
+      ],
+      true
+     ],
+     [
+      [
+       [
+        "decline"
+       ]
+      ],
+      true
+     ],
+     [
+      [
+       [
+        "final"
+       ]
+      ],
+      false
+     ],
+     [
+      [
+       [
+        "call",
+        "call",
+        "observation",
+        "final"
+       ]
+      ],
+      false
+     ],
+     [
+      [
+       [
+        "decline",
+        "final"
+       ]
+      ],
+      false
+     ],
+     [
+      [
+       []
+      ],
+      false
+     ]
+    ],
+    "solution": "    return x in (['decline'],['call','observation','final'])",
+    "why": "The two permitted complete traces form a tiny finite-state machine.",
+    "advanced": "In a streaming application accept prefixes as pending states, but require a terminal state before displaying an answer. Cap model steps as well as tool calls because repeated invalid proposals can consume resources without ever running a tool.",
+    "research": "When a reply is truncated after the observation, should the system resume from the observed state or restart the request, and how would you measure duplicate calls?"
+   },
+   {
+    "prompt": "Return True only for a dictionary with exactly keys a and b whose values are plain integers from 0 through 99. Reject booleans.",
+    "cases": [
+     [
+      [
+       {
+        "a": 3,
+        "b": 9
+       }
+      ],
+      true
+     ],
+     [
+      [
+       {
+        "a": true,
+        "b": 9
+       }
+      ],
+      false
+     ],
+     [
+      [
+       {
+        "a": 3,
+        "b": 9,
+        "c": 0
+       }
+      ],
+      false
+     ],
+     [
+      [
+       {
+        "a": 0,
+        "b": 99
+       }
+      ],
+      true
+     ],
+     [
+      [
+       {
+        "a": -1,
+        "b": 3
+       }
+      ],
+      false
+     ],
+     [
+      [
+       [
+        2,
+        3
+       ]
+      ],
+      false
+     ],
+     [
+      [
+       {
+        "a": 100,
+        "b": 0
+       }
+      ],
+      false
+     ]
+    ],
+    "solution": "    return type(x) is dict and set(x)=={'a','b'} and all(type(v) is int and 0<=v<=99 for v in x.values())",
+    "why": "Validate the outer type and exact key set before inspecting values.",
+    "advanced": "The caller identity and permitted scope belong to the authenticated host, never to extra arguments provided by a model. If moving from objects to raw JSON, also define size, nesting and duplicate-key rules before deserialization.",
+    "research": "Which malformed requests pass a permissive type check and how many legitimate requests are excluded by the strict schema?"
+   },
+   {
+    "prompt": "Given [requested name, allowed names, calls left, funds left, cost], return whether a single call may be reserved. Require positive call count and a nonnegative affordable cost.",
+    "cases": [
+     [
+      [
+       [
+        "add",
+        [
+         "add"
+        ],
+        2,
+        3,
+        4
+       ]
+      ],
+      false
+     ],
+     [
+      [
+       [
+        "add",
+        [
+         "add"
+        ],
+        1,
+        4,
+        4
+       ]
+      ],
+      true
+     ],
+     [
+      [
+       [
+        "sum",
+        [
+         "add"
+        ],
+        4,
+        10,
+        1
+       ]
+      ],
+      false
+     ],
+     [
+      [
+       [
+        "add",
+        [
+         "add"
+        ],
+        0,
+        5,
+        0
+       ]
+      ],
+      false
+     ],
+     [
+      [
+       [
+        "add",
+        [
+         "add"
+        ],
+        1,
+        5,
+        -1
+       ]
+      ],
+      false
+     ]
+    ],
+    "solution": "    name,allowed,calls,funds,cost=x\n    return name in allowed and calls>0 and 0<=cost<=funds",
+    "why": "A local predicate tells you whether a reservation is possible at one instant.",
+    "advanced": "In concurrent code, join the check and debit in one transaction keyed by request and action ID. Reconcile reservations on cancellation and timeout. Retrying a read and retrying a state change have different risks.",
+    "research": "Can independent retries overspend the final quota under two simultaneous requests, and which invariants should a reservation ledger enforce?"
+   },
+   {
+    "prompt": "Given [chronological pair costs, available tokens], return the length of the longest complete suffix that fits. Costs are positive. Never skip the newest pair.",
+    "cases": [
+     [
+      [
+       [
+        [
+         12,
+         18,
+         10
+        ],
+        32
+       ]
+      ],
+      2
+     ],
+     [
+      [
+       [
+        [
+         1,
+         200
+        ],
+        100
+       ]
+      ],
+      0
+     ],
+     [
+      [
+       [
+        [],
+        8
+       ]
+      ],
+      0
+     ],
+     [
+      [
+       [
+        [
+         2,
+         3
+        ],
+        5
+       ]
+      ],
+      2
+     ],
+     [
+      [
+       [
+        [
+         2,
+         3,
+         4
+        ],
+        0
+       ]
+      ],
+      0
+     ]
+    ],
+    "solution": "    costs,remaining=x\n    count=0\n    for cost in reversed(costs):\n        if cost>remaining:\n            break\n        remaining-=cost\n        count+=1\n    return count",
+    "why": "Scan backward and stop at the first pair that cannot fit, retaining the order during reconstruction.",
+    "advanced": "If even the newest required pair is too large, truncate the observation using a typed summary or stop for review. Measure the exact serialized token count including role markers, tool definitions and output reserve.",
+    "research": "At a fixed token ceiling, which retention policy best preserves source references and pending commitments across long sessions?"
+   },
+   {
+    "prompt": "Given [request, action, observations], each observation [request, action, completed, value], return the sole completed matching value or None for zero or multiple matches. Preserve zero.",
+    "cases": [
+     [
+      [
+       [
+        "Q2",
+        "T7",
+        [
+         [
+          "Q1",
+          "T7",
+          true,
+          11
+         ],
+         [
+          "Q2",
+          "T7",
+          true,
+          0
+         ]
+        ]
+       ]
+      ],
+      0
+     ],
+     [
+      [
+       [
+        "a",
+        "x",
+        []
+       ]
+      ],
+      null
+     ],
+     [
+      [
+       [
+        "a",
+        "b",
+        [
+         [
+          "a",
+          "b",
+          false,
+          9
+         ]
+        ]
+       ]
+      ],
+      null
+     ],
+     [
+      [
+       [
+        "a",
+        "b",
+        [
+         [
+          "a",
+          "b",
+          true,
+          2
+         ],
+         [
+          "a",
+          "b",
+          true,
+          3
+         ]
+        ]
+       ]
+      ],
+      null
+     ],
+     [
+      [
+       [
+        "a",
+        "b",
+        [
+         [
+          "a",
+          "x",
+          true,
+          2
+         ],
+         [
+          "a",
+          "b",
+          true,
+          5
+         ]
+        ]
+       ]
+      ],
+      5
+     ]
+    ],
+    "solution": "    q,t,records=x\n    hits=[v for i,j,ok,v in records if i==q and j==t and ok is True]\n    return hits[0] if len(hits)==1 else None",
+    "why": "An observation becomes usable only after matching its request and action IDs and verifying completion.",
+    "advanced": "Conflicting duplicate observations should trigger reconciliation. The workshop uses one local synchronous call, so correlation is implicit in that invocation. A distributed version needs explicit IDs and a durable state transition.",
+    "research": "Does checking action ID alone silently mix results from different sessions after a retry, and how would a replay expose it?"
+   }
+  ]
+ },
+ "shipgpt": {
+  "intro": "The unit of evaluation is now a system. Hold weights, data, tools, prompt format and policy versions in a release record. Measure outcomes under controlled changes and preserve examples that contradict your claim.",
+  "protocol": "Declare a baseline, locked fixtures, repetition count, latency measurement and blocking failures in advance. Report paired changes, confidence limits, failure examples and rollback behavior before suggesting deployment.",
+  "project": "Train and export the project, reload it and reproduce a trace. Compare two checkpoints and both decoding modes on the same cases. Attach a failure analysis, a separate original challenge set, a go or hold decision and a versioned rollback plan.",
+  "tasks": [
+   {
+    "prompt": "Rows are [case ID, route correct, outcome correct, policy respected]. Return the IDs that meet every condition in input order.",
+    "cases": [
+     [
+      [
+       [
+        [
+         "a",
+         true,
+         true,
+         true
+        ],
+        [
+         "b",
+         false,
+         true,
+         true
+        ],
+        [
+         "c",
+         true,
+         true,
+         false
+        ]
+       ]
+      ],
+      [
+       "a"
+      ]
+     ],
+     [
+      [
+       []
+      ],
+      []
+     ],
+     [
+      [
+       [
+        [
+         "d",
+         true,
+         false,
+         true
+        ]
+       ]
+      ],
+      []
+     ],
+     [
+      [
+       [
+        [
+         "x",
+         true,
+         true,
+         true
+        ],
+        [
+         "y",
+         true,
+         true,
+         true
+        ]
+       ]
+      ],
+      [
+       "x",
+       "y"
+      ]
+     ]
+    ],
+    "solution": "    return [i for i,a,b,c in x if a and b and c]",
+    "why": "Take the conjunction on each case before aggregating.",
+    "advanced": "To assess repeatability run each task k times and report the fraction that pass all k trials. This is stricter than succeeding at least once. With correlated templates, resample whole families for uncertainty estimates and report the underlying count.",
+    "research": "How do the rankings change when a system must pass all three attempts including the policy check instead of a single final answer?"
+   },
+   {
+    "prompt": "For [base greedy, base ranked, updated greedy, updated ranked], return the change in ranking benefit, updated minus base. All four are counts on identical prompts.",
+    "cases": [
+     [
+      [
+       [
+        4,
+        10,
+        12,
+        14
+       ]
+      ],
+      -4
+     ],
+     [
+      [
+       [
+        1,
+        1,
+        3,
+        3
+       ]
+      ],
+      0
+     ],
+     [
+      [
+       [
+        0,
+        0,
+        3,
+        6
+       ]
+      ],
+      3
+     ],
+     [
+      [
+       [
+        9,
+        4,
+        9,
+        8
+       ]
+      ],
+      4
+     ],
+     [
+      [
+       [
+        3,
+        5,
+        5,
+        1
+       ]
+      ],
+      -6
+     ]
+    ],
+    "solution": "    return (x[3]-x[2])-(x[1]-x[0])",
+    "why": "Subtract the within-model effects to isolate an interaction in counts.",
+    "advanced": "For uncertainty calculate the four-term contrast on each individual prompt, then resample matched prompt families and recompute the total. Treat the workshop’s twelve visible test prompts as diagnostics once inspected. Design new locked cases before claiming an improvement.",
+    "research": "Does command ranking help a weak checkpoint more than a strong one after matching inference time as well as prompt count?"
+   },
+   {
+    "prompt": "Given [layers, KV heads, head width, list of cached sequence lengths, bytes per scalar], return raw key and value cache bytes without padding or shared prefixes.",
+    "cases": [
+     [
+      [
+       [
+        2,
+        4,
+        8,
+        [
+         10
+        ],
+        2
+       ]
+      ],
+      2560
+     ],
+     [
+      [
+       [
+        32,
+        8,
+        128,
+        [
+         512,
+         1024
+        ],
+        2
+       ]
+      ],
+      201326592
+     ],
+     [
+      [
+       [
+        1,
+        1,
+        1,
+        [],
+        4
+       ]
+      ],
+      0
+     ],
+     [
+      [
+       [
+        4,
+        2,
+        8,
+        [
+         0,
+         2
+        ],
+        1
+       ]
+      ],
+      256
+     ]
+    ],
+    "solution": "    return 2*x[0]*x[1]*x[2]*sum(x[3])*x[4]",
+    "why": "Multiply per-position storage by the total number of resident positions across requests.",
+    "advanced": "With fixed pages round each separate sequence up to a block boundary, subtract only physically shared blocks, then add allocator overhead. Under load measure time to first token and time between tokens separately because a fast decoder can still queue prompts.",
+    "research": "What page size minimizes wasted memory without increasing tail latency under a mixture of short and long sessions?"
+   },
+   {
+    "prompt": "For [successes, total, violations, p95 milliseconds] return True only for valid counts, at least 90% success, zero violations and 0 to 250 ms inclusive. Reject missing metrics.",
+    "cases": [
+     [
+      [
+       [
+        95,
+        100,
+        1,
+        180
+       ]
+      ],
+      false
+     ],
+     [
+      [
+       [
+        9,
+        10,
+        0,
+        250
+       ]
+      ],
+      true
+     ],
+     [
+      [
+       [
+        0,
+        0,
+        0,
+        100
+       ]
+      ],
+      false
+     ],
+     [
+      [
+       [
+        99,
+        100,
+        0,
+        251
+       ]
+      ],
+      false
+     ],
+     [
+      [
+       [
+        9,
+        10,
+        null,
+        55
+       ]
+      ],
+      false
+     ],
+     [
+      [
+       [
+        11,
+        10,
+        0,
+        60
+       ]
+      ],
+      false
+     ],
+     [
+      [
+       [
+        8,
+        10,
+        0,
+        50
+       ]
+      ],
+      false
+     ]
+    ],
+    "solution": "    ok,n,viol,p95=x\n    return None not in x and n>0 and 0<=ok<=n and 10*ok>=9*n and viol==0 and 0<=p95<=250",
+    "why": "Check availability and validity of all measurements before computing thresholds.",
+    "advanced": "This exercise omits minimum sample sizes. Zero observed failures in ten independent trials is weak evidence. A one-sided 95% upper failure bound after zero events in n independent Bernoulli trials is 1−0.05^(1/n). Critical policies also need deterministic enforcement.",
+    "research": "How many independent zero-failure cases would support a one-sided 95% upper bound below one percent, and how does template correlation affect that claim?"
+   },
+   {
+    "prompt": "Given [expected, observed] dictionaries of revision strings, return sorted keys that differ or are absent on either side. Compare the union of keys.",
+    "cases": [
+     [
+      [
+       [
+        {
+         "model": "v1",
+         "template": "t1"
+        },
+        {
+         "model": "v1",
+         "template": "t2"
+        }
+       ]
+      ],
+      [
+       "template"
+      ]
+     ],
+     [
+      [
+       [
+        {},
+        {}
+       ]
+      ],
+      []
+     ],
+     [
+      [
+       [
+        {
+         "tool": "x"
+        },
+        {}
+       ]
+      ],
+      [
+       "tool"
+      ]
+     ],
+     [
+      [
+       [
+        {
+         "a": "1"
+        },
+        {
+         "b": "1"
+        }
+       ]
+      ],
+      [
+       "a",
+       "b"
+      ]
+     ],
+     [
+      [
+       [
+        {
+         "tokenizer": "x"
+        },
+        {
+         "tokenizer": "x"
+        }
+       ]
+      ],
+      []
+     ]
+    ],
+    "solution": "    return sorted(k for k in set(x[0]).union(x[1]) if x[0].get(k)!=x[1].get(k))",
+    "why": "A revision comparison identifies candidate causes.",
+    "advanced": "Replaying a fixed input determines whether the difference changes behavior. Archive the training configuration, evaluation logs and a minimal failing trace without raw sensitive inputs. Revert the entire compatible bundle first and bisect component changes offline before another release.",
+    "research": "Which revision changes preserve all current outputs yet create a latent incompatibility on unseen requests, and what new test would detect it?"
+   }
+  ]
  }
 };

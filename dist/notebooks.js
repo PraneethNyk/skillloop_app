@@ -98,6 +98,8 @@ export function companion(w){
   const lines=q.example.split('\n'),last=lines.pop();
   return {name,packages,task,lesson:q.why,script:lines.join('\n')+'\nobserved = '+last+'\nassert observed == '+q.choices[0]+'\nprint(observed)'+(w.section==='mpl'?'\nplt.show()':'')};
  }
+ if(w.section==='toolruntime')return w.title==='Parse typed requests'?api:graph;
+ if(w.section==='shipgpt'&&w.title==='Set release gates')return api;
  if(['agents','assist'].includes(w.section))return graph;
  if(['ops','net','appsec','secai','serving','privateops','aisafety'].includes(w.section)||['llm-structured-outputs','llm-calling-a-model','llm-tool-calling'].includes(w.id))return api;
  if(['llm','rag','chat','evals','genllm'].includes(w.section))return chain;

@@ -9,9 +9,11 @@ import {finetune} from './courses/tuning.js';
 import {defence} from './courses/defence.js';
 import {systems} from './courses/systems.js';
 import {infra} from './courses/infra.js';
-export const skills=[ai,training,finetune,defence,systems,infra,cs,gen,python,security,dev];
+import {builder} from './blueprint.js';
+export const skills=[ai,builder,training,finetune,defence,systems,infra,cs,gen,python,security,dev];
 // Content levels are kept separate from IDs so old backups remain compatible.
 const levels={
+ corpus:'Foundations',decoder:'Architecture',runscale:'Engineering',posttrain:'Post-training',toolruntime:'Developer',shipgpt:'Research',
  pre:'Foundations', pipeline:'Developer', scale:'Advanced', booklab:'Guided project',
  fullft:'Foundations', adapters:'Developer', quantft:'Advanced', evalft:'Research',
  secai:'Foundations', cyber:'Developer', seclab:'Research',
@@ -46,6 +48,18 @@ expand(sections);
 export const cards=workouts.flatMap(w=>w.cards);
 export const cardById=new Map(cards.map(c=>[c.id,c]));
 export const sources={
+ astra:['OpenAI · GPT-6.3 Astra system card','deploymentsafety.openai.com/gpt-6-3-astra/safety-overview'],
+ harness:['OpenAI · Agent and harness architecture','developers.openai.com/api/docs/guides/agents-api/architecture'],
+ olmo:['AI2 · Open training with OLMo 2','arxiv.org/abs/2501.00656'],
+ fineweb:['Penedo et al. · FineWeb data curation','arxiv.org/abs/2406.17557'],
+ datadecide:['DataDecide · Predictions across scales','arxiv.org/abs/2504.11393'],
+ cs336:['Stanford · Language Modeling from Scratch','cs336.stanford.edu/'],
+ rmsro:['Su et al. · Rotary position embeddings','arxiv.org/abs/2104.09864'],
+ llama:['Touvron et al. · LLaMA decoder architecture','arxiv.org/abs/2302.13971'],
+ tulu:['AI2 · Tülu 3 post-training','arxiv.org/abs/2411.15124'],
+ dpo:['Rafailov et al. · Direct preference optimization','arxiv.org/abs/2305.18290'],
+ inspect:['Inspect · Agent tool loops','inspect.aisi.org.uk/agent-custom.html#tool-loop'],
+ tau:['Yao et al. · Evaluating tool agents','arxiv.org/abs/2406.12045'],
  attn:['Vaswani et al. · Attention Is All You Need','arxiv.org/abs/1706.03762'],
  clm:['Hugging Face · Causal language modelling','huggingface.co/docs/transformers/en/tasks/language_modeling'],
  torchatt:['PyTorch · Scaled dot-product attention','docs.pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html'],

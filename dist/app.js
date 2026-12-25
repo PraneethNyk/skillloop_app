@@ -1,3 +1,4 @@
+import {builderLab,mountBuilder} from './build-lab.js';
 import {studio,connectStudio,mountStudio} from './studio.js';
 import {skills,sections,workouts,byId,cardById,cards,sources} from './catalog.js';
 import {blank,restore,day,streak,count,complete,record,gate,pending,shuffle,gateQuiz} from './progress.js';
@@ -31,7 +32,8 @@ function modal(title,body,extra=''){
  sheet.setAttribute('aria-labelledby','shtitle');if(!sheet.open)sheet.showModal();sheet.scrollTop=0;
 }
 const close=()=>{if(sheet.open)sheet.close()};
-const navigation=()=>`<nav aria-label="Main">${[['learn','book','Learn'],['practice','practice','Practice'],['lab','chip','Lab'],['saved','saved','Saved']].map(([id,ico,title])=>btn('nav',I(ico,20)+'<span>'+title+'</span>',page===id?'selected':'',id,'',page===id?'aria-current="page"':'')).join('')}</nav>`;
+const navActive=id=>page===id||(page==='builder'&&id==='lab');
+const navigation=()=>`<nav aria-label="Main">${[['learn','book','Learn'],['practice','practice','Practice'],['lab','chip','Lab'],['saved','saved','Saved']].map(([id,ico,title])=>btn('nav',I(ico,20)+'<span>'+title+'</span>',navActive(id)?'selected':'',id,'',navActive(id)?'aria-current="page"':'')).join('')}</nav>`;
 function header(){
  return `<header class="top"><div class="bar wrap">${btn('nav','<img src="./assets/loop.svg" alt="" width="33" height="33">SkillLoop','brand','learn')}${navigation()}<div class="controls">${installButton()}<i class="divider"></i>${ib('search','search','Search workouts')}${btn('stats',I('flame',19,true)+streak(p),'streak','',plural(streak(p),'day')+' in a row · View activity')}${ib('settings','settings','Settings')}</div></div></header>`;
 }
@@ -90,6 +92,7 @@ function learn(){
 
  ${hero(s)}
  ${btn('guide',I('layers',19)+'<span class="desc">Six stages per workout<small>From first principles to a section project</small></span>'+I('next',16),'guidebtn')}
+ ${a.id==='builder'?btn('nav',I('chip',24)+'<span class="desc">Model workshop<small>Train a decoder, run tools and test the complete system.</small></span>','studio-link','builder'):['llm','pre','fullft','serving'].includes(s.id)?btn('section',I('layers',23)+'<span class="desc">Build a GPT from scratch<small>New chapter · From corpus to model and tool harness</small></span>','studio-link gb-feature','corpus'):''}
  ${(['training','finetune'].includes(a.id)||s.id==='llm')?btn('nav',I('chip',23)+'<span class="desc">Train a tiny Transformer<small>Compare full fine-tuning, LoRA and QLoRA on your device.</small></span>','studio-link','lab'):''}
  <div class="heading"><h2>Workouts</h2><div class="views">${ib('grid','grid','Grid view','',p.view==='grid'?'chosen':'',18)}${ib('list','list','List view','',p.view==='list'?'chosen':'',20)}</div></div>
  ${path(s)}<div class="pathend">${next?btn('section','Next section','subtle',next.id):btn('skills','Explore skills','subtle')}</div>
@@ -115,19 +118,20 @@ function saved(){
 }
 function render(scroll=false){
  if(session){renderSession(scroll);return}
- document.title='SkillLoop · '+(page==='learn'?current().name:page==='practice'?'Practice':page==='lab'?'Training lab':'Saved');
+ document.title='SkillLoop · '+(page==='learn'?current().name:page==='practice'?'Practice':page==='lab'?'Training lab':page==='builder'?'Model workshop':'Saved');
  document.body.classList.remove('working');
- root.innerHTML=header()+(warning?'<p class="warning">'+h(warning)+'</p>':'')+(page==='learn'?learn():page==='practice'?practice():page==='lab'?studio():saved());
+ root.innerHTML=header()+(warning?'<p class="warning">'+h(warning)+'</p>':'')+(page==='learn'?learn():page==='practice'?practice():page==='lab'?studio():page==='builder'?builderLab(active().id==='builder'?p.section:'corpus'):saved());
  if(page==='lab')mountStudio();
+ if(page==='builder')mountBuilder();
  if(scroll)window.scrollTo(0,0);
 }
 function selectSection(id){
- p.section=id;page='learn';if(location.hash==='#lab')history.replaceState(null,'',location.pathname+location.search);save();close();render(true);
+ p.section=id;page='learn';history.replaceState(null,'',location.pathname+location.search+(current().skill==='builder'?'#build-gpt/'+id:''));save();close();render(true);
 }
 function searchResults(query){
  const words=query.toLowerCase().trim().split(/\s+/);
  const matches=workouts.filter(w=>{
-  const s=sectionFor(w.section),hay=(w.title+' '+s.name+' '+skillFor(s).name+' '+(companion(w)?.name||'')).toLowerCase();
+  const s=sectionFor(w.section),hay=(w.title+' '+s.name+' '+skillFor(s).name+' '+(companion(w)?.name||'')+(s.skill==='builder'?' GPT-6.3 GPT 6.3 Astra harness':'')).toLowerCase();
   return words.every(word=>hay.includes(word));
  });
  return matches.length?matches.map(w=>btn('open',I(gate(w,p)?'lock':w.cards.some(v=>v.kind==='lab'&&v.id.endsWith('/0'))?'code':'bolt',18)+`<span class="desc">${h(w.title)}<small>${h(sectionFor(w.section).name)} · ${h(skillFor(sectionFor(w.section)).name)}</small></span>`+I('next',17),'pick',w.id)).join(''):'<p>No match. Try “Graders”, “Python” or “RAG”.</p>';
@@ -449,7 +453,7 @@ const actions={
  close,settings,stats,install,skills:chooseSkill,sections:showSections,scope:showSections,
  skill:id=>{const a=skills.find(a=>a.id===id);if(page==='practice'){p.section=a.sections[0].id;save();render();showSections()}else select(a)},
  section:id=>{if(page==='practice'){close();p.section=id;save();render(true)}else selectSection(id)},
- nav:id=>{page=id;close();history.replaceState(null,'',location.pathname+location.search+(id==='lab'?'#lab':''));render(true)},
+ nav:id=>{page=id;close();history.replaceState(null,'',location.pathname+location.search+(id==='lab'?'#lab':id==='builder'?'#gpt-lab':id==='learn'&&current().skill==='builder'?'#build-gpt/'+p.section:''));render(true)},
  grid:()=>{p.view='grid';save();render()},list:()=>{p.view='list';save();render()},
  open:id=>openWorkout(byId.get(id)),resume:id=>openWorkout(byId.get(id)),
  gate:showGate,
@@ -535,7 +539,17 @@ if('serviceWorker' in navigator){
  setTimeout(()=>{if(offline.startsWith('Checking'))statusText('Open online to finish offline setup.')},20000)
 }else statusText('This browser requires a connection.');
 connectStudio(selectSection);
-window.addEventListener('hashchange',()=>{if(!session&&location.hash==='#lab'){page='lab';close();render(true)}});
+function applyRoute(){
+ if(location.hash==='#lab')page='lab';
+ else if(location.hash==='#gpt-lab')page='builder';
+ else if(location.hash==='#build-gpt'||location.hash.startsWith('#build-gpt/')){
+  const chapter=location.hash.split('/')[1];
+  p.section=sectionFor(chapter)?.skill==='builder'?chapter:'corpus';page='learn';
+ }else return false;
+ return true;
+}
+window.addEventListener('hashchange',()=>{if(!session&&applyRoute()){close();render(true)}});
+applyRoute();
 if(location.hash==='#workout')history.replaceState(null,'',location.pathname+location.search);
 render();
 
