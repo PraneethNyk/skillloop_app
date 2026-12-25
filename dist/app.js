@@ -2,7 +2,10 @@ import {studio,connectStudio,mountStudio} from './studio.js';
 import {skills,sections,workouts,byId,cardById,cards,sources} from './catalog.js';
 import {blank,restore,day,streak,count,complete,record,gate,pending,shuffle,gateQuiz} from './progress.js';
 import {icon as I} from './icons.js';
-import {testsFor,pythonValue} from './grading.js';
+import {stages,descriptions,studyLabels,projectLabels,studyHints,projectHints,reference} from './mastery.js';
+import {companion,notebook} from './notebooks.js';
+import {reviewReady} from './progress.js';
+import {experimentFor,testsFor,pythonValue} from './grading.js';
 const $=s=>document.querySelector(s),root=$('#root'),sheet=$('#sheet'),key='skillloop.v1';
 const h=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const plural=(n,a,b=a+'s')=>n+' '+(n===1?a:b);
@@ -64,7 +67,7 @@ function hero(s){
  ${btn(n===l?'mixed':'open',I('bolt',18,true)+what,'primary',w.id)}</div></div>`;
 }
 function node(w,selected=false,list=false){
- const n=count(w,p),all=w.cards.length,done=n===all,locked=gate(w,p),isCode=w.cards[0].kind==='lab';
+ const n=count(w,p),all=w.cards.length,done=n===all,locked=gate(w,p),isCode=w.cards.some(v=>v.kind==='lab'&&v.id.endsWith('/0'));
  const ico=locked?'lock':done?'check':isCode?'code':'bolt';
  const state=locked?'locked':done?'done':selected?(n?'here partial':'here'):'';
  return btn('open',`<span class="ring" style="--prog:${pct(n,all)}%"><span>${I(ico,list?20:31,ico==='bolt'||ico==='lock')}</span></span><span class="nodecopy"><b>${h(w.title)}</b><small>${n}/${all}${list?' steps':''}</small></span>${list?I('next',17):''}`,'node '+state+(list?' linear':''),w.id,'',locked?'aria-description="Pass a checkpoint to unlock"':'');
@@ -86,6 +89,7 @@ function learn(){
  return `<main class="layout wrap">${sidebar()}<section class="workspace">
 
  ${hero(s)}
+ ${btn('guide',I('layers',19)+'<span class="desc">Six stages per workout<small>From first principles to a section project</small></span>'+I('next',16),'guidebtn')}
  ${(['training','finetune'].includes(a.id)||s.id==='llm')?btn('nav',I('chip',23)+'<span class="desc">Train a tiny Transformer<small>Compare full fine-tuning, LoRA and QLoRA on your device.</small></span>','studio-link','lab'):''}
  <div class="heading"><h2>Workouts</h2><div class="views">${ib('grid','grid','Grid view','',p.view==='grid'?'chosen':'',18)}${ib('list','list','List view','',p.view==='list'?'chosen':'',20)}</div></div>
  ${path(s)}<div class="pathend">${next?btn('section','Next section','subtle',next.id):btn('skills','Explore skills','subtle')}</div>
@@ -104,7 +108,7 @@ function practice(){
 }
 function saved(){
  const ids=[...new Set([...p.saved,...Object.keys(p.notes)])];
- return `<main class="wrap narrow"><h1>Saved</h1>${ids.length?'<div class="picklist">'+ids.map(id=>{
+ return `<main class="wrap narrow"><h1>Saved</h1>${logbook()}<h2>Bookmarks &amp; notes</h2>${ids.length?'<div class="picklist">'+ids.map(id=>{
   const c=cardById.get(id),w=byId.get(c.workout);
   return btn('savedcard',I(p.saved.includes(id)?'saved':'pen',21,true)+`<span class="desc">${h(c.title||c.prompt)}<small>${h(w.title)} · Step ${w.cards.indexOf(c)+1}${p.notes[id]?'<br>'+h(p.notes[id]):''}</small></span>`+I('next',18),'pick',id);
  }).join('')+'</div>':`<div class="empty">${I('saved',40)}<h2>Keep a step for later</h2><p>Tap the bookmark in a workout to save a lesson, question or coding task here. Your notes appear here too.</p>${btn('nav','Browse workouts','primary','learn')}</div>`}</main>`;
@@ -123,10 +127,10 @@ function selectSection(id){
 function searchResults(query){
  const words=query.toLowerCase().trim().split(/\s+/);
  const matches=workouts.filter(w=>{
-  const s=sectionFor(w.section),hay=(w.title+' '+s.name+' '+skillFor(s).name).toLowerCase();
+  const s=sectionFor(w.section),hay=(w.title+' '+s.name+' '+skillFor(s).name+' '+(companion(w)?.name||'')).toLowerCase();
   return words.every(word=>hay.includes(word));
  });
- return matches.length?matches.map(w=>btn('open',I(gate(w,p)?'lock':w.cards[0].kind==='lab'?'code':'bolt',18)+`<span class="desc">${h(w.title)}<small>${h(sectionFor(w.section).name)} · ${h(skillFor(sectionFor(w.section)).name)}</small></span>`+I('next',17),'pick',w.id)).join(''):'<p>No match. Try “Graders”, “Python” or “RAG”.</p>';
+ return matches.length?matches.map(w=>btn('open',I(gate(w,p)?'lock':w.cards.some(v=>v.kind==='lab'&&v.id.endsWith('/0'))?'code':'bolt',18)+`<span class="desc">${h(w.title)}<small>${h(sectionFor(w.section).name)} · ${h(skillFor(sectionFor(w.section)).name)}</small></span>`+I('next',17),'pick',w.id)).join(''):'<p>No match. Try “Graders”, “Python” or “RAG”.</p>';
 }
 function stats(){
  const today=p.activity[day()]||0;
@@ -158,9 +162,9 @@ function backup(){
 }
 $('#importer').onchange=async e=>{
  const file=e.target.files[0];e.target.value='';if(!file)return;
- try{if(file.size>8000000)throw Error();proposal=restore(JSON.parse(await file.text()));
+ try{if(file.size>48000000)throw Error();proposal=restore(JSON.parse(await file.text()));
  modal('Import progress?',`<p>This backup has ${plural(proposal.done.length,'completed step')}. Importing replaces the progress, saved steps and notes on this device.</p><div class="actions">${btn('close','Cancel','subtle')}${btn('restore','Import backup','primary')}</div>`)}
- catch{notify('Choose a valid SkillLoop JSON backup under 8 MB.')}
+ catch{notify('Choose a valid SkillLoop JSON backup under 48 MB.')}
 };
 
 const card=()=>session.items[session.at];
@@ -197,14 +201,135 @@ window.addEventListener('popstate',()=>{if(session)dismiss();else if(location.ha
 function example(text){
  return text?`<div class="example"><div>${btn('copy',I('copy',15)+'Copy','copy')}</div><pre>${h(text)}</pre></div>`:'';
 }
+function downloadText(name,body,type){
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([body],{type}));
+ a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function projectGuide(){
+ const s=current(), last=s.workouts.at(-1).cards.at(-1);
+ modal(s.name,`<p>${h(s.intro)}</p><div class="milestones">${stages.map((v,i)=>`<div><span>${i+1}</span><div><b>${v}</b><p>${descriptions[i]}</p></div></div>`).join('')}</div>
+ <div class="box study"><div class="kicker">Section project</div><p>${h(s.project)}</p><small>Complete the project in the final workout. Your notes and research stay on this device.</small></div>
+ ${btn('open','Continue learning','primary wide',nextWork(s).id)}${btn('savedcard',p.done.includes(last.id)?'Review project':'Open project brief','subtle wide',last.id)}${refs(s)}`);
+}
+function notebookButton(w,allowRef=false){
+ const title=companion(w)?.name||'Python';
+ return `<div class="booktools">${btn('notebook',I('download',17)+title+' notebook','textbtn',w.id)}${allowRef?btn('solvedbook','Worked copy','textbtn',w.id):''}</div>`;
+}
+function experimentId(c){
+ return c.study?c.id:c.workout+'/research';
+}
+function bench(c,st){
+ const code=cardById.get(c.experiment),entry=p.journal[experimentId(c)]||{};
+ const input=entry.input??JSON.stringify(code.cases[0][0]), result=st.trace;
+ const draft=!!p.drafts[code.id]?.trim();
+ return `<section class="box bench"><div class="kicker">${I('code',17)} Test a variation</div>
+ <p>${h(code.prompt)}</p>
+ <div class="samplebar">${code.cases.slice(0,4).map((pair,i)=>btn('sample','Case '+(i+1),JSON.stringify(pair[0])===input?'chosen':'',i)).join('')}</div>
+ <label>Arguments for <code>${h(code.name+'('+code.args+')')}</code>
+ <textarea id="trial" aria-label="Experiment arguments" rows="2" spellcheck="false" maxlength="2500" ${st.running?'readonly':''}>${h(input)}</textarea></label>
+ <small>Use a JSON list of arguments. Keep the outer brackets. Change one value and predict the result before running.</small>
+ <div class="bench-actions">${st.running?btn('stop','Stop run','subtle'):btn('trace',I('play',15,true)+'Run reference','subtle')+(draft?btn('comparecode','Compare my code','textbtn'):'')}</div>
+ ${st.running?'<p id="running" role="status">Starting Python…</p>':''}
+ ${st.error?'<div class="feedback bad" role="alert">'+h(st.error)+'</div>':''}
+ ${entry.observed?`<div class="observed" role="status"><b>Last observation</b><pre>${h(entry.observed)}</pre></div>`:''}
+ ${result?.steps?.length?`<details class="trace" open><summary>Reference trace · first ${result.steps.length} events</summary><small>Each line shows the state just before it runs.</small><pre>${h(result.steps.join('\n\n'))}</pre></details>`:''}
+ </section>`;
+}
+function caseStudy(c,open=false){
+ const f=c.fieldwork;
+ if(!f)return '';
+ return `<details class="reopen box study" ${open?'open':''}><summary>${h(f.title)}</summary><div class="kicker">Section case study · illustrative</div><p>${h(f.example)}</p><b>How to investigate</b><p>${h(f.extension)}</p></details>`;
+}
+function studyView(c,st,w){
+ const entry=p.journal[c.id]||{},labels=c.project?projectLabels:studyLabels,hints=c.project?projectHints:studyHints;
+ const reviewing=st.revealed, signed=entry.signed&&p.done.includes(c.id);
+ return `<div class="kicker">${c.project?'Section project · '+h(sectionFor(w.section).name):'Independent investigation'}</div>
+ <h2 class="prompt researchq">${h(c.prompt)}</h2>
+ ${c.project?`<div class="box"><b>Connect the section</b><p>${h(sectionFor(w.section).intro)}</p></div>`:`<div class="box"><b>Suggested method</b><p>${h(c.why)}</p><small>The small code exercise tests a mechanism. Use a separate experiment for claims about real systems.</small></div>`}
+ ${!reviewing?caseStudy(c):''}${!c.project&&!reviewing?`<details class="reopen" ${st.showBench?'open':''}><summary>Experiment with your code</summary>${bench(c,st)}</details>`:''}
+ ${entry.observed&&reviewing?`<div class="observed"><b>Recorded observation</b><pre>${h(entry.observed)}</pre></div>`:''}
+ <div class="kicker">${signed?'Self-reviewed':'Research log'} · saved on this device</div>
+ ${labels.map((title,i)=>`<label class="write studyfield"><span>${i+1}. ${title}</span><small>${h(hints[i])}</small>${reviewing?`<div class="response">${h(entry['a'+i])}</div>`:`<textarea data-answer="a${i}" aria-label="${title}" rows="3" maxlength="2500">${h(entry['a'+i])}</textarea>`}</label>`).join('')}
+ ${reviewing?`<div class="box study" id="rubric"><b>Self-review</b><p>Mark the work complete only after checking each claim. This review records your judgement.</p>
+ ${(c.project?['I connected at least two concepts in a concrete design.','I tested a normal case and a failure case against a baseline.','I documented a limitation and how to detect it.']:['My claim could be disproved by a specific result.','I reported evidence and separated it from my prediction.','I named a limitation and proposed a follow-up experiment.']).map((v,i)=>`<label class="criteria"><input type="checkbox" data-criterion="${i}" ${st.criteria?.[i]?'checked':''}>${v}</label>`).join('')}</div>`:'<p class="fine">Complete all four fields to review your work. You can leave and resume a draft.</p>'}
+ ${notebookButton(w,p.done.includes(w.cards.find(c=>c.kind==='lab').id))}`;
+}
+function logbook(){
+ const written=cards.filter(c=>c.study&&Object.values(p.journal[c.id]||{}).some(v=>typeof v==='string'&&v.trim()));
+ return `<div class="logbook"><div class="line"><h2>Research log</h2>${written.length?btn('journal',I('download',16)+'Export','textbtn'):''}</div>
+ ${written.length?written.map(c=>btn('savedcard',I(c.project?'layers':'pen',19)+`<span class="desc">${h(c.project?sectionFor(byId.get(c.workout).section).name+' project':byId.get(c.workout).title)}<small>${p.journal[c.id].signed?'Self-reviewed':'Draft'} · ${h(c.prompt)}</small></span>`+I('next',16),'pick',c.id)).join(''):'<p class="fine">Your observations, investigations and section projects will appear here as you work.</p>'}</div>`;
+}
+function exportJournal(){
+ const pages=cards.filter(c=>c.study&&p.journal[c.id]).map(c=>{
+  const w=byId.get(c.workout),e=p.journal[c.id];
+  const labels=c.project?projectLabels:studyLabels;
+  return ['## '+sectionFor(w.section).name+' · '+(c.project?'Project':w.title),e.signed?'Self-reviewed':'Draft',c.prompt,e.observed||'',...labels.map((v,i)=>'### '+v+'\n\n'+(e['a'+i]||''))].join('\n\n');
+ });
+ downloadText('SkillLoop-research-'+day()+'.md','# SkillLoop research log\n\n'+pages.join('\n\n---\n\n'),'text/markdown');
+}
+function updateSample(raw){
+ const c=card(),st=phase(),entry=p.journal[experimentId(c)]??={};
+ entry.input=raw;st.trace=null;st.error='';save();
+}
+function runExperiment(compare){
+ const c=card(),st=phase(),code=cardById.get(c.experiment),raw=$('#trial').value;
+ updateSample(raw);st.showBench=true;
+ const fail=msg=>{stopCode();st.error=String(msg);renderSession(false)};
+ try{
+  const source=experimentFor(code,raw,compare?p.drafts[code.id]:'');
+  stopCode();st.running=true;renderSession(false);
+  runPython(source,fail,result=>{
+   if(typeof result?.reference!=='string'||!Array.isArray(result.steps))return fail('Missing observation. Please try another input.');
+   stopCode();st.trace=result;
+   const entry=p.journal[experimentId(c)];
+   entry.observed=('Input  '+raw+'\nReference  '+result.reference+(compare?'\nMy code  '+result.mine:'')).slice(0,4000);
+   save();renderSession(false);
+   $('.observed')?.scrollIntoView({block:'nearest',behavior:'smooth'});
+  });
+ }catch(err){fail(err.message)}
+}
+function runPython(source,fail,done){
+ const active=worker=new Worker('./python-worker.js');
+ deadline=setTimeout(()=>fail('Python took too long to load. Reconnect and try again.'),45000);
+ active.onerror=()=>{if(worker===active)fail('Unable to start Python. Open the app online and try again.')};
+ active.onmessage=({data})=>{
+  if(worker!==active)return;
+  if(data.ready){
+   phase().ready=true;
+   if($('#running'))$('#running').textContent='Running Python…';
+   clearTimeout(deadline);deadline=setTimeout(()=>fail('Time limit reached. Use smaller inputs and check loop exit conditions.'),4500);return;
+  }
+  if(data.error)return fail(data.error);
+  done(data.result);
+ };
+ active.postMessage(source);
+}
+
 function stepTop(c){
  const s=session,saved=p.saved.includes(c.id);
  const ticks=s.items.map((v,i)=>`<span class="${i===s.at?'active ':''}${s.states[i].passed||s.mode==='workout'&&p.done.includes(v.id)?'done':s.states[i].ended?'miss':''}"></span>`).join('');
  return `<div class="stephead"><div class="stepbar">${ib(s.at&&s.mode!=='test'?'previous':'leave','back',s.at&&s.mode!=='test'?'Previous step':'Leave workout','','',25)}<div class="stepcenter"><h1>${h(s.title)}</h1><div class="ticks" aria-label="Step ${s.at+1} of ${s.items.length}">${ticks}</div></div>${ib('leave','close','Close workout','','',24)}</div></div>
- <div class="stepmeta"><span class="tag">${h(c.tag||({lab:'Coding',write:'Test yourself',check:s.mode==='test'?'Checkpoint':'Quick check'})[c.kind])}</span><span class="stepnum">${s.at+1} / ${s.items.length}</span><div class="grow"></div>${ib('note','pen','Your notes','',p.notes[c.id]?'mint':'',19)}${ib('bookmark','saved',saved?'Remove bookmark':'Save step','',saved?'mint':'',20,saved)}</div>`;
+ ${s.mode==='workout'?`<div class="stagebar" aria-label="Learning stages">${stages.map((v,i)=>`<span class="${i===c.stage?'here':i<c.stage?'past':''}" ${i===c.stage?'aria-current="step"':''}>${v}</span>`).join('')}</div>`:''}
+ <div class="stepmeta"><span class="tag">${s.mode==='workout'?h(['First principles','Quick check','Intermediate','Code practice','Advanced','Research'][c.stage]):s.mode==='test'?'Checkpoint':h(stages[c.stage])}</span><span class="stepnum">${s.at+1} / ${s.items.length}</span><div class="grow"></div>${ib('note','pen','Your notes','',p.notes[c.id]?'mint':'',19)}${ib('bookmark','saved',saved?'Remove bookmark':'Save step','',saved?'mint':'',20,saved)}</div>`;
 }
 function readView(c){
- return `<h2>${h(c.title)}</h2><div class="prose">${h(c.body)}</div>${example(c.example)}`;
+ const w=byId.get(c.workout),fw=companion(w);
+ const advanced=!!c.experiment;
+ const lab=advanced?cardById.get(c.experiment):null;
+ const tried=advanced&&(p.done.includes(lab.id)||session.states[session.items.indexOf(lab)]?.runs);
+ return `<h2>${h(c.title)}</h2>${c.lead?`<div class="lead">${h(c.lead)}</div>`:''}<div class="prose">${h(c.body)}</div>
+ ${c.task?`<h3 class="subhead">The rule to implement</h3><p class="prose">${h(c.task)}</p>`:''}
+ ${example(c.example)}
+ ${c.goal?`<details class="reopen goal"><summary>What you’ll build</summary><p>${h(c.goal)}</p></details>`:''}
+ ${c.contrast?`<h3 class="subhead">Predict a second case</h3>${example(c.secondInput)}<details class="reopen"><summary>Reveal the result</summary>${example(c.contrast)}<p>Which part of the rule explains the change? Check the return type as well as the value.</p></details>`:''}
+ ${caseStudy(c,true)}
+ ${advanced?`${bench(c,phase())}
+ ${tried?`<details class="reopen"><summary>Compare with a worked solution</summary>${example(reference(lab))}</details>`:''}
+ <div class="box study"><div class="kicker">${fw?fw.name:'Python'} workshop</div>
+ ${fw?`<p>${h(fw.lesson)}</p><p>${h(fw.task)}</p><details class="reopen"><summary>Inspect the integration</summary><small>The notebook binds your function to solution and supplies cases.</small>${example(fw.script)}</details>`:'<p>Implement a second approach in the notebook. Compare it with your first solution on a new boundary case. Which assumptions do they share?</p>'}
+ <small>Open in Jupyter or Colab. Review code before running. Extra packages may need an internet connection.</small>
+ ${notebookButton(w,tried)}</div>`:''}`;
 }
 function questionView(c,st){
  const choices=st.choices.map((v,i)=>{
@@ -219,7 +344,7 @@ function labView(c,st){
  const tabs='<div class="tabs">'+['Task','Code','Output'].map(t=>btn('tab',t,st.tab===t?'chosen':'',t)).join('')+'</div>';
  let body;
  if(st.tab==='Task'){
-  body=`<h2>${h(c.title)}</h2><div class="prose">${h(c.prompt)}</div><h3>Example cases</h3>${example(c.cases.slice(0,3).map(([args,v])=>c.name+'('+args.map(pythonValue).join(', ')+') → '+pythonValue(v)).join('\n'))}<p class="fine">Write a function that returns the result. Run all ${c.cases.length} tests to complete this step.</p>`;
+  body=`<h2>${h(c.title)}</h2><div class="prose">${h(c.prompt)}</div><h3>Example cases</h3>${example(c.cases.slice(0,2).map(([args,v])=>c.name+'('+args.map(pythonValue).join(', ')+') → '+pythonValue(v)).join('\n'))}<p class="fine">Write a function that returns the result. Run all ${c.cases.length} tests to complete this step.</p>${notebookButton(byId.get(c.workout))}`;
  }else if(st.tab==='Code'){
   body=`<div class="editor"><div><span>main.py</span>${btn('resetcode','Reset','textbtn')}</div><textarea id="editor" aria-label="Python code" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" maxlength="32000">${h(st.hasEdited||Object.hasOwn(p.drafts,c.id)?st.text:c.starter)}</textarea><div class="edittools">${['    ',':','(',')','[',']','=','_','"'].map(ch=>btn('insert',ch==='    '?'Indent':h(ch),'textbtn',ch)).join('')}</div></div>
    <p class="fine">Python 3.12 · Standard library · Runs on this device. Use only trusted code.</p>${st.runs?btn('solution',I('book',17)+'View solution','textbtn'):''}`;
@@ -240,7 +365,10 @@ function footer(c,st){
  const skip=btn('skip','Skip','subtle');
  const hint=ib('hint','bulb','Hint','','help',22);
  let buttons='';
- if(c.kind==='read')buttons=ib('refs','book','Section references','','help')+btn('note',I('pen',18)+'Note','subtle note')+next;
+ if(c.study){
+  if(st.revealed)buttons=btn('editstudy','Edit','subtle')+btn('submitstudy',c.project?'Finish project':'Save review','primary','','',st.criteria?.filter(Boolean).length===3?'':'disabled');
+  else buttons=btn('reviewstudy','Review work','primary','','',reviewReady(p.journal[c.id])?'':'disabled')+skip;
+ }else if(c.kind==='read')buttons=ib('refs','book','Section references','','help')+btn('note',I('pen',18)+'Note','subtle note')+next;
  else if(c.kind==='lab'){
   buttons=hint+(st.running?btn('stop','Stop','subtle'):st.tab==='Task'?btn('tab','Give it a try','primary','Code')+skip:st.tab==='Code'?btn('run',I('play',16,true)+'Run tests','primary')+skip:st.passed?btn('tab','Code','subtle','Code')+next:btn('tab','Edit code','primary','Code')+skip);
  }else if(st.ended)buttons=(st.passed||s.mode==='test'?'':btn('retry','Try again','subtle'))+next;
@@ -252,7 +380,7 @@ function renderSession(scroll=true){
  document.body.classList.add('working');document.title=session.title+' · SkillLoop';
  if(session.finished)return summary();
  const c=card(),st=phase(),w=byId.get(c.workout);
- root.innerHTML=`<main class="reader">${stepTop(c)}<article>${c.kind==='read'?readView(c):c.kind==='lab'?labView(c,st):questionView(c,st)}
+ root.innerHTML=`<main class="reader">${stepTop(c)}<article>${c.study?studyView(c,st,w):c.kind==='read'?readView(c):c.kind==='lab'?labView(c,st):questionView(c,st)}
  ${c.kind==='lab'&&st.tab!=='Task'?'':refs(sectionFor(w.section))}</article>${footer(c,st)}</main>`;
  if(scroll)window.scrollTo(0,0);
  if(!scroll&&$('.feedback'))$('.feedback').scrollIntoView({block:'nearest',behavior:'smooth'});
@@ -293,23 +421,31 @@ function runLab(){
  renderSession();
  const failed=msg=>{stopCode();st.error=msg;renderSession()};
  try{
-  worker=new Worker('./python-worker.js');
-  deadline=setTimeout(()=>failed('Python took too long to load. Reconnect and try again.'),45000);
-  worker.onerror=()=>failed('Python was unable to start. Reopen the app while connected and try again.');
-  worker.onmessage=({data})=>{
-   if(data.ready){st.ready=true;if($('#running'))$('#running').textContent='Running tests…';clearTimeout(deadline);deadline=setTimeout(()=>failed('Time limit reached. Check for a loop without a stopping condition.'),4500);return}
-   if(data.error)return failed(data.error);
-   if(!Array.isArray(data.result?.rows)||data.result.rows.length!==c.cases.length)return failed('The run did not return all test results.');
-   stopCode();st.result=data.result;grade(st.result.rows.every(r=>r.ok===true));renderSession();
-  };
-  worker.postMessage(testsFor(c,st.hasEdited||Object.hasOwn(p.drafts,c.id)?st.text:c.starter));
+  runPython(testsFor(c,st.hasEdited||Object.hasOwn(p.drafts,c.id)?st.text:c.starter),failed,result=>{
+   if(!Array.isArray(result?.rows)||result.rows.length!==c.cases.length)return failed('The run did not return all test results.');
+   stopCode();st.result=result;grade(result.rows.every(r=>r.ok===true));renderSession();
+  });
  }catch{failed('The browser could not start Python. Try a supported browser with WebAssembly enabled.')}
 }
 
 const showSections=()=>modal('Choose a section',skillButton()+sectionList(active()));
 const select=a=>{const sid=a.sections.find(s=>p.recent[s.id]&&doneCount(s)<s.workouts.length)?.id||a.sections[0].id;selectSection(sid)};
 const practiceSet=ids=>ids.slice(0,10).map(id=>cardById.get(id));
+function giveNotebook(id,solved=false){
+ const w=byId.get(id);
+ downloadText(id+(solved?'-worked':'')+'.ipynb',JSON.stringify(notebook(w,solved),null,1),'application/x-ipynb+json');
+}
 const actions={
+ guide:projectGuide, journal:exportJournal, notebook:id=>giveNotebook(id),solvedbook:id=>giveNotebook(id,true),
+ trace:()=>runExperiment(false),comparecode:()=>runExperiment(true),
+ sample:id=>{stopCode();phase().showBench=true;updateSample(JSON.stringify(cardById.get(card().experiment).cases[Number(id)][0]));renderSession(false)},
+ reviewstudy:()=>{if(!reviewReady(p.journal[card().id]))return;stopCode();phase().revealed=true;phase().criteria=[];renderSession(false);$('#rubric')?.scrollIntoView({block:'center'})},
+ editstudy:()=>{phase().revealed=false;renderSession()},
+ submitstudy:()=>{
+  const st=phase(),c=card();
+  if(!reviewReady(p.journal[c.id])||st.criteria?.filter(Boolean).length!==3)return;
+  p.journal[c.id].signed=true;st.ended=false;grade(true);save();advance();
+ },
  close,settings,stats,install,skills:chooseSkill,sections:showSections,scope:showSections,
  skill:id=>{const a=skills.find(a=>a.id===id);if(page==='practice'){p.section=a.sections[0].id;save();render();showSections()}else select(a)},
  section:id=>{if(page==='practice'){close();p.section=id;save();render(true)}else selectSection(id)},
@@ -344,7 +480,7 @@ const actions={
  tab:id=>{if(phase().running)return;phase().tab=id;renderSession()},
  run:runLab,stop:()=>{stopCode();phase().error='Run stopped. Edit your code to try again.';renderSession()},
  resetcode:()=>modal('Reset this code?',`<p>Your edits to this problem will be replaced with its starter code.</p><div class="actions">${btn('close','Cancel','subtle')}${btn('confirmreset','Reset code','primary')}</div>`),
- confirmreset:()=>{close();phase().text=card().starter;delete p.drafts[card().id];phase().result=null;phase().error='';save();renderSession()},
+ confirmreset:()=>{close();phase().text=card().starter;phase().passed=false;phase().ended=false;delete p.drafts[card().id];phase().result=null;phase().error='';save();renderSession()},
  solution:()=>{const c=card();modal('One solution','<p>'+h(c.hint)+'</p>'+example('def '+c.name+'('+c.args+'):\n'+c.solution))},
  insert:ch=>{const el=$('#editor');el.setRangeText(ch,el.selectionStart,el.selectionEnd,'end');el.focus();el.dispatchEvent(new Event('input',{bubbles:true}))},
  copy:async(_,b)=>{const v=b.closest('.example').querySelector('pre').textContent;try{await navigator.clipboard.writeText(v);notify('Copied')}catch{const r=document.createRange();r.selectNodeContents(b.closest('.example').querySelector('pre'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);notify('Text selected. Choose Copy.')}}
@@ -355,6 +491,24 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
  const el=e.target;
+ if(el.id==='trial'){
+   updateSample(el.value);
+   document.querySelectorAll('.samplebar .chosen').forEach(b=>b.classList.remove('chosen'));
+   $('.trace')?.remove();
+ }
+ if(el.dataset.answer){
+  const c=card(),entry=p.journal[c.id]??={};
+  entry[el.dataset.answer]=el.value;
+  if(entry.signed){
+   delete entry.signed;p.done=p.done.filter(id=>id!==c.id);
+   phase().passed=false;phase().ended=false;
+  }
+  $('[data-do="reviewstudy"]').disabled=!reviewReady(entry);save();
+ }
+ if(el.dataset.criterion){
+  phase().criteria[Number(el.dataset.criterion)]=el.checked;
+  $('[data-do="submitstudy"]').disabled=phase().criteria.filter(Boolean).length!==3;
+ }
  if(el.id==='search')$('#results').innerHTML=searchResults(el.value);
  if(el.id==='editor'||el.id==='answer'){
   const st=phase();st.hasEdited=true;st.text=p.drafts[card().id]=el.value;

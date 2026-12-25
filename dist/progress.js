@@ -1,6 +1,6 @@
 import {byId,skills,sections,cardById} from './catalog.js';
 export function blank(){
- return {schema:1,section:'llm',view:'grid',done:[],saved:[],gates:[],activity:{},review:{},drafts:{},goal:5,notes:{},recent:{}};
+ return {schema:1,section:'llm',view:'grid',done:[],saved:[],gates:[],activity:{},review:{},drafts:{},goal:5,notes:{},journal:{},recent:{}};
 }
 export function restore(x){
  if(!x||x.schema!==1||!Array.isArray(x.done)||!Array.isArray(x.saved)||!Array.isArray(x.gates)) throw Error('This is not a SkillLoop backup.');
@@ -14,6 +14,14 @@ export function restore(x){
  }
  for(const id of known){
   for(const n of ['drafts','notes'])if(typeof x[n]?.[id]==='string')p[n][id]=x[n][id].slice(0,32000);
+  const entry=x.journal?.[id];
+  if(cardById.get(id).study&&entry&&typeof entry==='object'){
+   const j=p.journal[id]={};
+   for(const field of ['input','observed','a0','a1','a2','a3']){
+    if(typeof entry[field]==='string')j[field]=entry[field].slice(0,field==='observed'?4000:2500);
+   }
+   if(entry.signed===true)j.signed=true;
+  }
   const r=x.review?.[id];
   if(r&&Number.isSafeInteger(r.due)&&Number.isInteger(r.level)&&r.level>=0&&r.level<=5)p.review[id]={level:r.level,due:r.due};
  }
@@ -44,7 +52,7 @@ export function record(p,card,ok,mode,now=Date.now()){
   if(fresh&&mode==='workout')p.done.push(id);
   if(fresh||mode!=='workout'||p.review[id]?.level===0)p.activity[day()]=(p.activity[day()]||0)+1;
  }
- if(card.kind!=='read'){
+ if(card.kind!=='read'&&!card.study){
   const r=p.review[id],level=ok?Math.min(5,(r?.level||0)+1):0;
   p.review[id]={level,due:now+[0,1,3,7,14,30][level]*86400000};
  }
@@ -62,3 +70,7 @@ export function gateQuiz(s,i){
  return shuffle(s.workouts.slice(from,i).flatMap(w=>w.cards.filter(c=>c.kind==='check'))).slice(0,5);
 }
 
+
+export function reviewReady(entry){
+ return [0,1,2,3].every(i=>entry?.['a'+i]?.trim());
+}

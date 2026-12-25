@@ -1,3 +1,4 @@
+import {expand} from "./mastery.js";
 import ai from './courses/ai.js';
 import {cs,security} from './courses/computing.js';
 import {gen} from './courses/generative.js';
@@ -41,6 +42,7 @@ for(const skill of skills) {
   }
  }
 }
+expand(sections);
 export const cards=workouts.flatMap(w=>w.cards);
 export const cardById=new Map(cards.map(c=>[c.id,c]));
 export const sources={

@@ -1,0 +1,70 @@
+:root{--study-surface:#1e2535}
+.guidebtn{display:flex;align-items:center;justify-content:flex-start;width:100%;margin:14px 0 0;gap:14px;background:#1a1e2c;border:1px solid #303649;padding:13px 17px;border-radius:17px;color:#edf0fa}
+.guidebtn:hover{background:var(--raised)}
+.guidebtn .ico:first-child,.kicker,.milestones span{color:var(--mint)}
+.guidebtn .desc{flex:1}
+.stagebar{display:flex;justify-content:space-between;align-items:center;margin-top:16px;color:var(--soft);font-size:.755rem;font-weight:550;letter-spacing:-.02em}
+.stagebar span{display:flex;align-items:center;gap:6px}
+.stagebar span:before{content:"";display:block;width:6px;height:6px;background:#454c61;border-radius:50%}
+.stagebar span.past:before{background:var(--violet)}
+.stagebar span.here{color:var(--mint)}
+.stagebar span.here:before{background:var(--mint);box-shadow:0 0 0 3px #88f3d01a}
+.stagebar+.stepmeta{margin-top:14px}
+.kicker{display:flex;align-items:center;gap:8px;color:var(--mint);font-weight:650;font-size:.77rem;letter-spacing:.068em;text-transform:uppercase}
+.lead{border-left:3px solid var(--violet);padding:2px 0 2px 15px;margin:0 0 21px;color:#d6d0ee;line-height:1.6}
+.subhead{margin:24px 0 9px;font-size:1rem;color:var(--mint)}
+.reopen{margin:16px 0;overflow-wrap:anywhere}
+.reopen summary,.trace summary{color:var(--mint);font-size:.94rem;font-weight:550;min-height:44px;padding:10px 0;cursor:pointer}
+.reopen p,.box p,.milestones p{color:#dce1f0;font-size:.965rem;line-height:1.65;white-space:pre-line;overflow-wrap:anywhere}
+.milestones{margin:20px 0}
+.milestones>div{display:flex;gap:15px;padding:10px 0}
+.milestones p{font-size:.88rem;margin:3px 0;color:var(--soft)}
+.milestones span{border-radius:50%;background:#233a3b;font-size:.86rem;font-weight:650;display:grid;place-items:center;height:31px;width:31px;flex:none}
+.box,.logbook{border-radius:19px;border:1px solid #374156;padding:18px;background:var(--study-surface);margin:21px 0}
+.box p{margin:10px 0 14px}
+.box small,.studyfield small{display:block;color:#b4bed4;line-height:1.55;font-size:.845rem}
+.box.study{background:#212338;border-color:#41395c}
+.study .kicker{color:#c9b4ff}
+.samplebar,.bench-actions,.booktools{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.samplebar{margin:17px 0 14px;gap:6px}
+.samplebar button{min-height:41px;padding:6px 11px;background:#2b3348;border:1px solid #424c66;font-size:.84rem;border-radius:10px}
+.samplebar .chosen{color:var(--mint);border-color:var(--mint)}
+.bench label{display:block;font-size:.9rem}
+.bench textarea{background:#131925;margin:8px 0;font-family:ui-monospace,monospace;font-size:1rem}
+.bench-actions{margin:13px 0 0}
+.bench-actions .subtle{background:#283d3e;border-color:#496969;color:var(--mint);min-height:44px;padding:9px 13px;border-radius:12px}
+.booktools{margin:8px 0 0;justify-content:space-between}
+.booktools .textbtn,.bench-actions .textbtn{min-height:44px;color:var(--mint);padding:6px 0}
+.observed,.response,.trace pre{margin-top:15px;background:#141a28;border-radius:12px;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.observed b{font-size:.85rem;color:var(--mint)}
+.observed pre,.trace pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.84rem;line-height:1.6}
+.observed pre{margin-top:8px}
+.researchq{margin-top:13px}
+.studyfield{display:block;margin-bottom:20px}
+.studyfield span{color:var(--white);font-weight:600;font-size:1rem}
+.studyfield textarea{margin-top:10px}
+.criteria{display:flex;gap:12px;align-items:flex-start;margin-top:14px;font-size:.94rem;line-height:1.45;cursor:pointer}
+.criteria input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--mint)}
+.response{font-size:.96rem}
+.logbook .desc small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.logbook .pick{padding-left:0;padding-right:0}
+.logbook .line{margin:0 0 6px}
+article>.example pre,article .box pre{max-width:100%}
+.reader article,.reader .box{min-width:0;overflow-wrap:anywhere}
+.reader textarea,.reader .criteria,.reader .trace{scroll-margin:85px 0 115px}
+.hero h1{text-wrap:balance}
+@media(max-width:520px){
+ .stagebar{font-size:.708rem;margin-top:12px}
+ .stagebar span{gap:0}
+ .stagebar span:before{display:none}
+ .stagebar span.here{font-weight:680;border-bottom:2px solid currentColor}
+ .stagebar+.stepmeta{margin-top:7px}
+ .box,.logbook{padding:15px}
+ .guidebtn{gap:12px;padding:12px 14px}
+ .samplebar button{flex:1;padding:5px 2px;font-size:.8rem}
+}
+@media(max-width:355px){
+ .stagebar{font-size:.64rem}
+ .box,.logbook{padding:12px}
+ .reader .tag{font-size:.68rem;padding:6px 9px}
+}
