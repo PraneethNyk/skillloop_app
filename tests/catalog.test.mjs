@@ -90,7 +90,7 @@ import {experimentFor} from '../dist/grading.js';
 import {reviewReady} from '../dist/progress.js';
 test('every topic has a teaching card, question, worked case, Python lab, deeper application and investigation',()=>{
  const studies=new Set(),questions=new Set();
- assert.equal(cards.length,2531);
+ assert.equal(cards.length,2561);
  for(const s of sections){
   assert.ok(s.intro&&s.protocol&&s.project&&fieldwork[s.id]?.extension,s.id);
   assert.ok(s.workouts[0].cards[0].lead);
