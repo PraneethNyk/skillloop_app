@@ -1,16 +1,17 @@
 {
   "name": "skillloop-workouts",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "type": "module",
   "license": "MIT",
   "description": "Offline-friendly programming and AI workouts with browser-based Python labs",
   "scripts": {
-    "test": "node --test tests/catalog.test.mjs tests/training.test.mjs tests/builder.test.mjs",
+    "test": "node --test tests/catalog.test.mjs tests/training.test.mjs tests/builder.test.mjs tests/transfer.test.mjs",
     "setup:python": "node setup-runtime.mjs",
     "test:python": "python3 tests/check_examples.py && python3 tests/test_training.py && python3 tests/test_builder.py",
     "build:curriculum": "python3 tests/build_curriculum.py",
     "test:notebooks": "python3 tests/check_notebooks.py",
+    "bundle:practicum": "python3 tests/bundle_practicum.py",
     "bundle:builder": "python3 tests/bundle_builder.py",
     "bundle:training": "python3 tests/bundle_training.py"
   }

@@ -20,11 +20,19 @@ node dist/builder-cli.mjs ask workshop-run/final.json "multiply 9 by 6"
 node dist/builder-cli.mjs evaluate workshop-run/final.json
 ```
 
+## From a blank file
+
+Open **From a blank file** in any GPT section or append `#build-check` to the app URL. Each of the 30 workouts now adds a runnable worked example, a failure diagnosis and a project extension. Inspect two independent agent builds, replay errors with synthetic inventory, adjust tool permissions and check your own local evaluation report.
+
+[Challenge guide](dist/PRACTICUM.md) · [Project ZIP](dist/SkillLoop-Practicum.zip) · [Step-by-step PyTorch guide](dist/BUILD_STEPS.md)
+
+Two agents trained new CPU decoders and implemented separate harnesses from empty files. They passed 88/90 and 90/90 frozen trials respectively, then each passed 7/9 additional probes. The original and revised lesson packets, frozen grader, both submissions and a separate confirmation experiment are included. Both agents brought prior experience. Wording overlaps and repeated catalog snapshots limit what can be inferred from these results. The test covers a small routing task. It cannot measure frontier-model capability.
+
 ## Study
 
 Choose a skill, select a section, then tap the lightning bolt. A read step finishes when you tap Next. For a quiz, check your answer and retry if needed. Written responses have a reference answer and require self-assessment. Python exercises run in your browser and show per-case results. Skipping leaves the step incomplete. Start the workout again to return to unfinished steps.
 
-The 12 skills contain 44 sections, 369 workouts and 2,531 steps. Each workout moves through six stages.
+The 12 skills contain 44 sections, 369 workouts and 2,561 steps. Each workout moves through six stages.
 
 1. Learn the idea and the problem it solves.
 2. Answer a prediction or reasoning question and read the explanation.
@@ -35,7 +43,7 @@ The 12 skills contain 44 sections, 369 workouts and 2,531 steps. Each workout mo
 
 Each section has a worked case study and a project in its last workout. Open **Six stages per workout** to see the project brief. The path includes 31 checkpoints. Research and projects are self-reviewed. They do not receive an automated correctness score. **Saved → Research log** lets you reopen investigations and download a Markdown journal. The JSON progress backup also includes this work.
 
-All 2,345 steps from version 1.2 retain their identifiers, including the 861 original cards. Previously completed steps, bookmarks and notes carry over. A previously finished workout can show additional steps remaining.
+All 2,531 steps from version 1.3 retain their identifiers, including the 861 original cards. The 30 new diagnostics are additional steps in the GPT workouts. Previously completed steps, bookmarks and notes carry over. A previously finished workout can show additional steps remaining.
 
 ### Notebook workshops
 
@@ -95,6 +103,7 @@ Run these commands from the repository root. Use Node 22+ and Python 3.12 with N
 ```sh
 python3 tests/bundle_training.py
 python3 tests/bundle_builder.py
+python3 tests/bundle_practicum.py
 npm test
 python3 tests/test_builder.py
 python3 tests/test_training.py
