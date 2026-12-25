@@ -10,9 +10,11 @@ const rows=parseRows(raw),set=prepare(rows);
 test('each course has a unique section ID and older learners can recover progress',()=>{
  assert.equal(new Set(sections.map(s=>s.id)).size,sections.length);
  assert.equal(new Set(skills.map(s=>s.id)).size,skills.length);
- assert.equal(cards.filter(c=>Number.isInteger(Number(c.id.split('/')[1]))).length,861);
- assert.equal(cards.filter(c=>c.kind==='lab').length,339);
- assert.equal(workouts.length,339);
+ const legacy = cards.filter(c=>!skills.find(s=>s.id==='builder').sections.some(s=>s.id===byId.get(c.workout).section));
+ assert.equal(legacy.length,2345);
+ assert.equal(legacy.filter(c=>Number.isInteger(Number(c.id.split('/')[1]))).length,861);
+ assert.equal(cards.filter(c=>c.kind==='lab').length,369);
+ assert.equal(workouts.length,369);
  const p=blank();p.section='ops';p.done.push(byId.get('evals-graders').cards[0].id);
  assert.deepEqual(restore(p),p);
  assert.equal(sections.find(s=>s.id==='ops').skill,'ai');

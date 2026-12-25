@@ -5,9 +5,9 @@ import vm from 'node:vm';
 import {skills,sections,byId,workouts,cards,cardById,sources} from '../dist/catalog.js';
 import {day,restore,blank,record,gate,gateQuiz,complete,count,pending,streak} from '../dist/progress.js';
 test('all subjects contain reachable, referenced workouts with stable identifiers',()=>{
- assert.equal(skills.length,11);
- assert.equal(sections.length,38);
- assert.equal(workouts.length,339);
+ assert.equal(skills.length,12);
+ assert.equal(sections.length,44);
+ assert.equal(workouts.length,369);
  assert.equal(byId.size,workouts.length);
  assert.equal(cardById.size,cards.length);
  assert.deepEqual(sections[0].workouts.map(w=>w.cards.filter(c=>/\/[0-9]+$/.test(c.id)).length),[10,9,14,11,9,12,10]);
@@ -52,7 +52,7 @@ test('all checkpoints can be reached and cleared in order',()=>{
    assert.ok(set.every(c=>c.kind==='check'&&s.workouts.indexOf(byId.get(c.workout))<i));
    p.gates.push(s.id+'/'+i);assert.equal(gate(w,p),undefined);
  }
- assert.equal(p.gates.length,25);
+ assert.equal(p.gates.length,31);
  assert.ok(workouts.every(w=>!gate(w,p)));
 });
 test('progress and notes survive backup, unknown cards are ignored',()=>{
@@ -90,7 +90,7 @@ import {experimentFor} from '../dist/grading.js';
 import {reviewReady} from '../dist/progress.js';
 test('every topic has a teaching card, question, worked case, Python lab, deeper application and investigation',()=>{
  const studies=new Set(),questions=new Set();
- assert.equal(cards.length,2345);
+ assert.equal(cards.length,2531);
  for(const s of sections){
   assert.ok(s.intro&&s.protocol&&s.project&&fieldwork[s.id]?.extension,s.id);
   assert.ok(s.workouts[0].cards[0].lead);
@@ -120,12 +120,13 @@ test('every topic has a teaching card, question, worked case, Python lab, deeper
    assert.throws(()=>experimentFor(lab,'not JSON'));
   }
  }
- assert.equal(studies.size,339);
- assert.equal(questions.size,339);
+ assert.equal(studies.size,369);
+ assert.equal(questions.size,369);
 });
 test('legacy numeric IDs stay contiguous and retain state as new steps are introduced',()=>{
  const old=blank();delete old.journal;
  for(const w of workouts){
+  if(sections.find(s=>s.id===w.section).skill==='builder')continue;
   const ids=w.cards.filter(c=>/\/\d+$/.test(c.id)).map(c=>c.id);
   for(let i=0;i<ids.length;i++)assert.ok(ids.includes(w.id+'/'+i));
   old.done.push(...ids);
