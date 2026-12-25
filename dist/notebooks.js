@@ -113,6 +113,12 @@ export function notebook(w,solved=false){
   cell('from copy import deepcopy\nsolution = '+lab.name+'\ncases = '+pythonValue(lab.cases)+'\nfor args, expected in cases:\n    actual = solution(*deepcopy(args))\n    assert actual == expected, (args, expected, actual)\nprint(len(cases), "examples passed")','code'),
   cell('## Reason about a boundary\n\n'+w.cards.find(c=>c.experiment&&!c.study).body)
  ];
+ if(w.practicum){
+  const {title,lesson,script,expected,challenge}=w.practicum;
+  cells.push(cell('## '+title+'\n\n'+lesson),
+   cell(script+'\nassert repr(result) == '+JSON.stringify(expected)+'\nprint(result)','code'),
+   cell('### Apply the idea\n\n'+challenge),cell('# Record an expected outcome and assert it here.','code'));
+ }
  if(fw)cells.push(cell('## '+fw.name+' workshop\n\n'+fw.lesson+'\n\nUse a fresh virtual environment and install the dependencies once with the following command. Skip installation when already available.'),
   cell('%pip install -q '+fw.packages,'code'),cell(fw.script,'code'),cell('### Your extension\n\n'+fw.task),cell('# Implement the extension and add two assertions here.','code'));
  cells.push(cell('## Section case study · '+study.fieldwork.title+'\n\n'+study.fieldwork.example+'\n\n'+study.fieldwork.extension),cell('## Research question\n\n'+study.prompt+'\n\n'+study.why),

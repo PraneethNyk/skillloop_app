@@ -53,3 +53,32 @@
  .gb .gb-row button{padding:9px 13px}.gb .gb-event{flex-wrap:wrap;gap:4px 12px}
 }
 @media(max-width:365px){.gb .gb-pair{grid-template-columns:minmax(0,1fr)}.gb .gb-card{padding:14px}.gb .sl-tabs button{letter-spacing:-.035em}.gb .sl-tabs{display:grid;grid-template-columns:repeat(2,1fr)}.gb table{font-size:.9rem}.gb-stats small{font-size:.875rem}.gb-titles a,.gb-titles button{font-size:.875rem}}
+
+/* Transfer challenge and runnable intermediate examples */
+.workspace .studio-link+.studio-link{margin-top:10px}
+.probe h3{font-size:1.16rem;margin-top:14px}
+.probe code,.probe [role=status]{overflow-wrap:anywhere}
+.tc .sl-tabs{display:flex;scroll-margin-top:75px;gap:4px}
+.tc .sl-tabs button{padding:5px 4px;min-width:0;flex:1 1 0}
+.tc .tc-table{font-variant-numeric:tabular-nums}
+.tc-table tbody tr:first-child th,.tc-table tbody tr:first-child td{font-weight:700;font-size:1.08em}
+.tc .tc-table th:first-child{text-align:left;width:44%}
+.tc .tc-table caption{text-align:left}
+.tc .tc-warn{color:#ffcc92}
+.tc-caution{font-size:.95rem;background:#30282d;color:#ffd8b0;border-left:3px solid #f1b379;border-radius:3px 13px 13px 3px;padding:13px 16px;margin:18px 0;line-height:1.55}
+.tc-trace,.tc-code{min-width:0;margin:16px 0;padding:17px;background:#101521;border:1px solid var(--line);border-radius:14px}
+.tc-trace p:first-child{margin:0 0 9px;color:var(--white)}
+.tc .tc-trace small{color:#aab7d0}
+.tc .tc-line{display:grid;grid-template-columns:87px minmax(0,1fr);align-items:start;gap:8px;padding:13px 0 1px}
+.tc .tc-line code,.tc-code code{font-size:.92rem;line-height:1.5}
+.tc code{word-break:break-word}
+.tc label{margin-top:14px}
+.tc .gb-pair{margin:0}
+.tc-list{padding-left:24px;margin:0;color:#c4cddf}
+.tc-list li{padding-left:5px;line-height:1.6;margin-top:13px}
+.tc-list li::marker{color:var(--mint);font-weight:700}
+.tc-list b{color:var(--white)}
+.tc-import input{font-size:.92rem;display:block;max-width:100%;margin:8px 0 15px}
+.tc-import input::file-selector-button{background:#284640;color:var(--mint);padding:12px 14px;border:0;border-radius:10px;margin-right:8px;font:inherit}
+#tc-message{font-size:.94rem;color:var(--mint);line-height:1.5}
+@media(max-width:420px){.tc .tc-line{grid-template-columns:1fr;gap:3px}.tc .sl-tabs button{font-size:.84rem}.tc-trace{padding:14px}.tc-table th,.tc-table td{font-size:.93rem}}

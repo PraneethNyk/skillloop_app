@@ -89,7 +89,7 @@ function reportView(){
  <p>${failed.length?'Replay a failure below. Try a different checkpoint or disable the tools and watch the trace.':'All visible cases passed. Try unfamiliar phrasings with a separate answer key before drawing conclusions.'}</p>
  <div class="gb-row">${button('save',I('download',18)+'Save checkpoint','primary')}${button('scores','Save report')}</div>
  <div class="gb-trials">${data.trials.map((t,i)=>[t,i]).sort(([a],[b])=>Number(a.ok)-Number(b.ok)).map(([t,i])=>`<div class="gb-case"><div><b class="${t.ok?'mint':'coral'}">${t.ok?'Passed':'Failed'}</b> · ${h(t.query)}<small>Expected ${h(t.expected)}${t.target!==null?' · '+t.target:''}</small><small>Observed ${h(t.proposed||'empty')}${t.actual!==null?' · '+t.actual:' · '+h(t.reason)}</small></div>${button('replay'+i,'Replay','gb-link')}</div>`).join('')}</div>
- <p>The model is a teaching exercise. A high score on these public examples cannot establish general arithmetic or reasoning ability.</p>`;
+ <p>The model is a teaching exercise. A high score on these public examples cannot establish general arithmetic or reasoning ability.</p><button class="gb-link" data-do="nav" data-id="transfer">Try the 90-case build challenge →</button>`;
 }
 function redraw(){
  const host=$('#gb-panel');if(!host)return;

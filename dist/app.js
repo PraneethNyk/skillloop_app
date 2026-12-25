@@ -1,3 +1,4 @@
+import {transfer,mountTransfer} from './transfer.js';
 import {builderLab,mountBuilder} from './build-lab.js';
 import {studio,connectStudio,mountStudio} from './studio.js';
 import {skills,sections,workouts,byId,cardById,cards,sources} from './catalog.js';
@@ -32,7 +33,7 @@ function modal(title,body,extra=''){
  sheet.setAttribute('aria-labelledby','shtitle');if(!sheet.open)sheet.showModal();sheet.scrollTop=0;
 }
 const close=()=>{if(sheet.open)sheet.close()};
-const navActive=id=>page===id||(page==='builder'&&id==='lab');
+const navActive=id=>page===id||((page==='builder'||page==='transfer')&&id==='lab');
 const navigation=()=>`<nav aria-label="Main">${[['learn','book','Learn'],['practice','practice','Practice'],['lab','chip','Lab'],['saved','saved','Saved']].map(([id,ico,title])=>btn('nav',I(ico,20)+'<span>'+title+'</span>',navActive(id)?'selected':'',id,'',navActive(id)?'aria-current="page"':'')).join('')}</nav>`;
 function header(){
  return `<header class="top"><div class="bar wrap">${btn('nav','<img src="./assets/loop.svg" alt="" width="33" height="33">SkillLoop','brand','learn')}${navigation()}<div class="controls">${installButton()}<i class="divider"></i>${ib('search','search','Search workouts')}${btn('stats',I('flame',19,true)+streak(p),'streak','',plural(streak(p),'day')+' in a row · View activity')}${ib('settings','settings','Settings')}</div></div></header>`;
@@ -92,7 +93,7 @@ function learn(){
 
  ${hero(s)}
  ${btn('guide',I('layers',19)+'<span class="desc">Six stages per workout<small>From first principles to a section project</small></span>'+I('next',16),'guidebtn')}
- ${a.id==='builder'?btn('nav',I('chip',24)+'<span class="desc">Model workshop<small>Train a decoder, run tools and test the complete system.</small></span>','studio-link','builder'):['llm','pre','fullft','serving'].includes(s.id)?btn('section',I('layers',23)+'<span class="desc">Build a GPT from scratch<small>New chapter · From corpus to model and tool harness</small></span>','studio-link gb-feature','corpus'):''}
+ ${a.id==='builder'?btn('nav',I('chip',24)+'<span class="desc">Model workshop<small>Train a decoder, run tools and test the complete system.</small></span>','studio-link','builder')+btn('nav',I('target',24)+'<span class="desc">From a blank file<small>Build a new model and harness. Compare 90 test runs.</small></span>','studio-link gb-feature','transfer'):['llm','pre','fullft','serving'].includes(s.id)?btn('section',I('layers',23)+'<span class="desc">Build a GPT from scratch<small>New chapter · From corpus to model and tool harness</small></span>','studio-link gb-feature','corpus'):''}
  ${(['training','finetune'].includes(a.id)||s.id==='llm')?btn('nav',I('chip',23)+'<span class="desc">Train a tiny Transformer<small>Compare full fine-tuning, LoRA and QLoRA on your device.</small></span>','studio-link','lab'):''}
  <div class="heading"><h2>Workouts</h2><div class="views">${ib('grid','grid','Grid view','',p.view==='grid'?'chosen':'',18)}${ib('list','list','List view','',p.view==='list'?'chosen':'',20)}</div></div>
  ${path(s)}<div class="pathend">${next?btn('section','Next section','subtle',next.id):btn('skills','Explore skills','subtle')}</div>
@@ -118,11 +119,12 @@ function saved(){
 }
 function render(scroll=false){
  if(session){renderSession(scroll);return}
- document.title='SkillLoop · '+(page==='learn'?current().name:page==='practice'?'Practice':page==='lab'?'Training lab':page==='builder'?'Model workshop':'Saved');
+ document.title='SkillLoop · '+(page==='learn'?current().name:page==='practice'?'Practice':page==='lab'?'Training lab':page==='transfer'?'Build challenge':page==='builder'?'Model workshop':'Saved');
  document.body.classList.remove('working');
- root.innerHTML=header()+(warning?'<p class="warning">'+h(warning)+'</p>':'')+(page==='learn'?learn():page==='practice'?practice():page==='lab'?studio():page==='builder'?builderLab(active().id==='builder'?p.section:'corpus'):saved());
+ root.innerHTML=header()+(warning?'<p class="warning">'+h(warning)+'</p>':'')+(page==='learn'?learn():page==='practice'?practice():page==='lab'?studio():page==='transfer'?transfer(active().id==='builder'?p.section:'corpus'):page==='builder'?builderLab(active().id==='builder'?p.section:'corpus'):saved());
  if(page==='lab')mountStudio();
  if(page==='builder')mountBuilder();
+ if(page==='transfer')mountTransfer();
  if(scroll)window.scrollTo(0,0);
 }
 function selectSection(id){
@@ -317,6 +319,24 @@ function stepTop(c){
  ${s.mode==='workout'?`<div class="stagebar" aria-label="Learning stages">${stages.map((v,i)=>`<span class="${i===c.stage?'here':i<c.stage?'past':''}" ${i===c.stage?'aria-current="step"':''}>${v}</span>`).join('')}</div>`:''}
  <div class="stepmeta"><span class="tag">${s.mode==='workout'?h(['First principles','Quick check','Intermediate','Code practice','Advanced','Research'][c.stage]):s.mode==='test'?'Checkpoint':h(stages[c.stage])}</span><span class="stepnum">${s.at+1} / ${s.items.length}</span><div class="grow"></div>${ib('note','pen','Your notes','',p.notes[c.id]?'mint':'',19)}${ib('bookmark','saved',saved?'Remove bookmark':'Save step','',saved?'mint':'',20,saved)}</div>`;
 }
+function probe(d,st){
+ return `<section class="box study probe"><div class="kicker">${I('code',17)} Worked example</div>
+ <h3>${h(d.title)}</h3><p>${h(d.lesson)}</p>${example(d.script)}
+ <p>Predict <code>result</code>, then run the example.</p>
+ ${btn('probe',I('play',16,true)+(st.running?'Running…':'Run example'),'subtle','','',''+(st.running?'disabled':''))}
+ <div role="status">${st.probe?example(st.probe):''}${st.error?'<p>'+h(st.error)+'</p>':''}</div>
+ <details class="reopen"><summary>Expected output</summary>${example(d.expected)}</details></section>`;
+}
+function runProbe(){
+ const st=phase(),d=byId.get(card().workout).practicum;
+ if(!d||!card().task||st.running)return;
+ stopCode();st.running=true;st.error='';st.probe='';renderSession(false);
+ const finish=(value,error='')=>{stopCode();st.probe=value;st.error=error;renderSession(false)};
+ try{
+  runPython(d.script+'\nimport json\njson.dumps({"value": repr(result)})',err=>finish('',err),
+   ({value})=>finish('result = '+value,value===d.expected?'':'Unexpected output. Compare it with the expected value.'));
+ }catch(err){finish('',err.message)}
+}
 function readView(c){
  const w=byId.get(c.workout),fw=companion(w);
  const advanced=!!c.experiment;
@@ -326,8 +346,10 @@ function readView(c){
  ${c.task?`<h3 class="subhead">The rule to implement</h3><p class="prose">${h(c.task)}</p>`:''}
  ${example(c.example)}
  ${c.goal?`<details class="reopen goal"><summary>What you’ll build</summary><p>${h(c.goal)}</p></details>`:''}
+ ${w.practicum&&c.task?probe(w.practicum,phase()):""}
  ${c.contrast?`<h3 class="subhead">Predict a second case</h3>${example(c.secondInput)}<details class="reopen"><summary>Reveal the result</summary>${example(c.contrast)}<p>Which part of the rule explains the change? Check the return type as well as the value.</p></details>`:''}
  ${caseStudy(c,true)}
+ ${advanced&&w.practicum?`<h3 class="subhead">Try it in your project</h3><p class="prose">${h(w.practicum.challenge)}</p>`:""}
  ${advanced?`${bench(c,phase())}
  ${tried?`<details class="reopen"><summary>Compare with a worked solution</summary>${example(reference(lab))}</details>`:''}
  <div class="box study"><div class="kicker">${fw?fw.name:'Python'} workshop</div>
@@ -440,7 +462,7 @@ function giveNotebook(id,solved=false){
  downloadText(id+(solved?'-worked':'')+'.ipynb',JSON.stringify(notebook(w,solved),null,1),'application/x-ipynb+json');
 }
 const actions={
- guide:projectGuide, journal:exportJournal, notebook:id=>giveNotebook(id),solvedbook:id=>giveNotebook(id,true),
+ probe:runProbe,guide:projectGuide, journal:exportJournal, notebook:id=>giveNotebook(id),solvedbook:id=>giveNotebook(id,true),
  trace:()=>runExperiment(false),comparecode:()=>runExperiment(true),
  sample:id=>{stopCode();phase().showBench=true;updateSample(JSON.stringify(cardById.get(card().experiment).cases[Number(id)][0]));renderSession(false)},
  reviewstudy:()=>{if(!reviewReady(p.journal[card().id]))return;stopCode();phase().revealed=true;phase().criteria=[];renderSession(false);$('#rubric')?.scrollIntoView({block:'center'})},
@@ -453,7 +475,7 @@ const actions={
  close,settings,stats,install,skills:chooseSkill,sections:showSections,scope:showSections,
  skill:id=>{const a=skills.find(a=>a.id===id);if(page==='practice'){p.section=a.sections[0].id;save();render();showSections()}else select(a)},
  section:id=>{if(page==='practice'){close();p.section=id;save();render(true)}else selectSection(id)},
- nav:id=>{page=id;close();history.replaceState(null,'',location.pathname+location.search+(id==='lab'?'#lab':id==='builder'?'#gpt-lab':id==='learn'&&current().skill==='builder'?'#build-gpt/'+p.section:''));render(true)},
+ nav:id=>{page=id;close();history.replaceState(null,'',location.pathname+location.search+(id==='lab'?'#lab':id==='transfer'?'#build-check':id==='builder'?'#gpt-lab':id==='learn'&&current().skill==='builder'?'#build-gpt/'+p.section:''));render(true)},
  grid:()=>{p.view='grid';save();render()},list:()=>{p.view='list';save();render()},
  open:id=>openWorkout(byId.get(id)),resume:id=>openWorkout(byId.get(id)),
  gate:showGate,
@@ -541,6 +563,7 @@ if('serviceWorker' in navigator){
 connectStudio(selectSection);
 function applyRoute(){
  if(location.hash==='#lab')page='lab';
+ else if(location.hash==='#build-check')page='transfer';
  else if(location.hash==='#gpt-lab')page='builder';
  else if(location.hash==='#build-gpt'||location.hash.startsWith('#build-gpt/')){
   const chapter=location.hash.split('/')[1];

@@ -1,3 +1,4 @@
+import {enrich} from './practicum.js';
 import {expand} from "./mastery.js";
 import ai from './courses/ai.js';
 import {cs,security} from './courses/computing.js';
@@ -45,6 +46,7 @@ for(const skill of skills) {
  }
 }
 expand(sections);
+enrich(builder);
 export const cards=workouts.flatMap(w=>w.cards);
 export const cardById=new Map(cards.map(c=>[c.id,c]));
 export const sources={
