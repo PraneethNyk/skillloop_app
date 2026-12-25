@@ -4,11 +4,27 @@ An installable, phone-first learning app with original short lessons, questions,
 
 ![SkillLoop illustration](dist/assets/chip.webp)
 
+## Build a GPT from scratch
+
+Open **Build a GPT from scratch** from the skill picker or append `#build-gpt` to the app URL. Its six sections include 30 workouts, 30 coding exercises and six projects. **Model workshop** (`#gpt-lab`) takes you from original training requests to a downloadable model, a bounded tool harness and a 12-case evaluation.
+
+[Read the project guide](dist/BUILDER.md) · [Download the complete workshop](dist/SkillLoop-Builder.zip)
+
+The chapter uses GPT-6.3 Astra’s [public system card](https://deploymentsafety.openai.com/gpt-6-3-astra/safety-overview) as a reference. Its working examples are small independent models for arithmetic tool routing. The phone engine starts from random weights and runs pre-training, supervised adaptation and a reward update over four commands. An optional Python route trains a multi-head decoder and runs a separate harness. Explore failures by comparing greedy decoding with complete-command ranking, by disabling the calculator or by replaying an unsupported operation. Save private checkpoints and corpora before leaving the tab.
+
+To train and run the local Node version from the repository root, use Node 22 or newer and a fresh run directory.
+
+```sh
+node dist/builder-cli.mjs train workshop-run
+node dist/builder-cli.mjs ask workshop-run/final.json "multiply 9 by 6"
+node dist/builder-cli.mjs evaluate workshop-run/final.json
+```
+
 ## Study
 
 Choose a skill, select a section, then tap the lightning bolt. A read step finishes when you tap Next. For a quiz, check your answer and retry if needed. Written responses have a reference answer and require self-assessment. Python exercises run in your browser and show per-case results. Skipping leaves the step incomplete. Start the workout again to return to unfinished steps.
 
-The 11 skills contain 38 sections, 339 workouts and 2,345 steps. Each workout moves through six stages.
+The 12 skills contain 44 sections, 369 workouts and 2,531 steps. Each workout moves through six stages.
 
 1. Learn the idea and the problem it solves.
 2. Answer a prediction or reasoning question and read the explanation.
@@ -17,19 +33,20 @@ The 11 skills contain 38 sections, 339 workouts and 2,345 steps. Each workout mo
 5. Change a JSON input, run the reference trace and compare your own code. Investigate a design trade-off.
 6. State a hypothesis, choose a baseline and metric, document observations and propose a follow-up experiment. Assess your own work against three criteria.
 
-Each section has a worked case study and a project in its last workout. Open **Six stages per workout** to see the project brief. The 25 existing checkpoints remain. Research and projects are self-reviewed. They do not receive an automated correctness score. **Saved → Research log** lets you reopen investigations and download a Markdown journal. The JSON progress backup also includes this work.
+Each section has a worked case study and a project in its last workout. Open **Six stages per workout** to see the project brief. The path includes 31 checkpoints. Research and projects are self-reviewed. They do not receive an automated correctness score. **Saved → Research log** lets you reopen investigations and download a Markdown journal. The JSON progress backup also includes this work.
 
-The 861 original card identifiers still work. Previously completed steps, bookmarks and notes carry over. A previously finished workout can show additional steps remaining.
+All 2,345 steps from version 1.2 retain their identifiers, including the 861 original cards. Previously completed steps, bookmarks and notes carry over. A previously finished workout can show additional steps remaining.
 
 ### Notebook workshops
 
 Every coding task offers a starter Jupyter notebook. A worked copy becomes available after an attempt in the workout. Standard Python labs run in the browser. Open downloaded notebooks in Jupyter or Colab for package-specific exercises. Use a fresh Python 3.12 kernel and run cells in order. Inspect dependencies before running installation cells. The supplied examples use synthetic inputs and require no model credentials.
 
-There are 28 LangChain, 12 LangGraph, 48 FastAPI, 36 NumPy, 25 pandas, 18 Matplotlib and 172 standard Python notebooks. LangChain examples use [RunnableLambda](https://reference.langchain.com/python/langchain-core/runnables/base/RunnableLambda) and batch composition. [LangGraph](https://docs.langchain.com/oss/python/langgraph/graph-api) exercises use typed state, a reducer and separate success and review routes. [FastAPI](https://fastapi.tiangolo.com/tutorial/testing/) examples test a request envelope in memory. Each includes an extension for the learner to implement. The examples illustrate particular mechanisms and are not production services.
+There are 28 LangChain, 16 LangGraph, 50 FastAPI, 36 NumPy, 25 pandas, 18 Matplotlib and 196 standard Python notebooks. LangChain examples use [RunnableLambda](https://reference.langchain.com/python/langchain-core/runnables/base/RunnableLambda) and batch composition. [LangGraph](https://docs.langchain.com/oss/python/langgraph/graph-api) exercises use typed state, a reducer and separate success and review routes. [FastAPI](https://fastapi.tiangolo.com/tutorial/testing/) examples test a request envelope in memory. Each includes an extension for the learner to implement. The examples illustrate particular mechanisms and are not production services.
 
 | Skill | Sections | Workouts |
 | --- | --- | ---: |
 | AI Engineering | LLM Fundamentals, Retrieval-Augmented Generation, Agents and Multi-Agent Systems, Evals, AI Security, LLMOps | 33 |
+| Build a GPT from scratch | Collect a corpus, build the decoder, train at scale, teach instructions, build the harness, evaluate and release | 30 |
 | Pre-training | Basics, training pipeline, scaling, Vedabase project | 23 |
 | Fine-tuning | Full SFT, LoRA, QLoRA, adaptation research | 20 |
 | AI Security & Offensive Cybersecurity | AI trust boundaries, scoped adversarial assessment, security research | 15 |
@@ -77,14 +94,16 @@ Run these commands from the repository root. Use Node 22+ and Python 3.12 with N
 
 ```sh
 python3 tests/bundle_training.py
-node --test tests/catalog.test.mjs tests/training.test.mjs
+python3 tests/bundle_builder.py
+npm test
+python3 tests/test_builder.py
 python3 tests/test_training.py
 python3 tests/check_examples.py
 ```
 
-The Node checks verify causal masking, gradients, adapter freezing, checkpoint replay, planning arithmetic, content structure, quiz context, checkpoint order, saved state, local dates, review intervals and offline assets. The Python suite executes the same generated harness that runs in the browser. It checks 1,418 cases across 339 labs, verifies the starter code fails at least one case per lab and checks 79 library examples.
+The Node checks verify causal masking, gradients, adapter freezing, checkpoint replay, planning arithmetic, content structure, quiz context, checkpoint order, saved state, local dates, review intervals and offline assets. The Python suite executes the same generated harness that runs in the browser. It checks 1,566 cases across 369 labs, verifies the starter code fails at least one case per lab and checks 79 library examples.
 
-To reproduce the extended checks in a fresh Python environment, install the workshop dependencies and run the reference notebook suite. This executes the code cells, excluding the optional package installation commands, and compares all 339 reference traces with the expected first case.
+To reproduce the extended checks in a fresh Python environment, install the workshop dependencies and run the reference notebook suite. This executes the code cells, excluding the optional package installation commands, and compares all 369 reference traces with the expected first case.
 
 ```sh
 python3 -m pip install numpy pandas matplotlib langchain-core==1.9.6 langgraph==1.3.6 fastapi==0.141.1 httpx==0.28.1
@@ -94,7 +113,7 @@ python3 tests/check_notebooks.py
 
 Edit reviewed exercise definitions in `tests/curriculum.txt`. A header contains section ID, orientation, study protocol and project. Each following row gives the exercise, fixtures, reference function body, explanation and research question. Rows starting with an asterisk reuse an existing lab. Definitions follow the original workout order. The generator executes repository-owned Python expressions, so review changes before running it. Run `npm run build:curriculum` to regenerate `dist/lesson-data.js`. Section cases live in `dist/fieldwork.js`. The six-stage assembly in `dist/mastery.js` runs after numeric IDs have been assigned.
 
-Course modules live in `dist/courses/`. The catalogue in `dist/catalog.js` associates sections with further reading and generates stable identifiers from section keys and workout names. Preserve IDs and step order when updating existing content, or add a migration in `dist/progress.js`. For a new concept, include a worked example, a check with plausible alternatives, a rationale and an appropriate primary reference. Add regression cases for boundary conditions. Increment VERSION in `dist/sw.js` when changing cached files and add new assets to the offline list.
+Course modules live in `dist/courses/` and `dist/blueprint.js`. The catalogue in `dist/catalog.js` associates sections with further reading and generates stable identifiers from section keys and workout names. Preserve IDs and step order when updating existing content, or add a migration in `dist/progress.js`. For a new concept, include a worked example, a check with plausible alternatives, a rationale and an appropriate primary reference. Add regression cases for boundary conditions. Increment VERSION in `dist/sw.js` when changing cached files and add new assets to the offline list.
 
 ## Licence
 

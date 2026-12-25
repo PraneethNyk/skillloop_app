@@ -9,6 +9,14 @@ node_modules/
 skillloop-*.json
 
 
+# Workshop models and traces
+workshop-run*/
+final.json
+base.json
+sft.json
+corpus.json
+report.json
+
 # Local training data and private outputs
 private/
 runs/
